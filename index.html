@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>منداڵی زیرەک – دنیای یاری و فێربوون</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Vazirmatn (great for Sorani Kurdish) & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            ku: ['"Vazirmatn"', '"Fredoka"', 'sans-serif'],
+            num: ['"Fredoka"', '"Vazirmatn"', 'sans-serif'],
+          },
+          colors: {
+            skyfun: '#38bdf8',
+            sunfun: '#fbbf24',
+            grassfun: '#22c55e',
+            berryfun: '#ec4899',
+            grapefun: '#8b5cf6',
+            orangefun: '#f97316',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Vazirmatn', 'Fredoka', sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 50%, #dcfce7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* 3D playful cartoon buttons */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.18);
+    }
+    .card-3d {
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.09), 0 12px 24px rgba(0,0,0,0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-3d:hover { transform: translateY(-3px); }
+    .card-3d:active { transform: translateY(2px); }
+
+    @keyframes bouncePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.18) rotate(-3deg); }
+      65% { transform: scale(0.95) rotate(2deg); }
+      100% { transform: scale(1); }
+    }
+    .pop-anim { animation: bouncePop 0.45s ease; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-slow { animation: floatSlow 3.2s ease-in-out infinite; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.2s linear forwards;
+    }
+
+    /* Custom scrollbar for clean look */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Tracing & Soccer canvas */
+    canvas { touch-action: none; }
+    .tab-active {
+      background: linear-gradient(135deg, #f97316, #ec4899) !important;
+      color: #fff !important;
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- Toast / Message Box (Never use alert()) -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[1000] hidden max-w-[92vw] bg-white border-4 border-amber-400 text-slate-800 font-bold px-5 py-3 rounded-2xl shadow-2xl text-center text-sm sm:text-base transition-all"></div>
+
+  <!-- Confetti Container -->
+  <div id="confettiRoot"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchSection('home')">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-pink-500 flex items-center justify-center text-2xl sm:text-3xl shadow-md float-slow">
+          🌟
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black text-sky-700 leading-tight">منداڵی زیرەک</h1>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-500">دنیای یاری و فێربوون (٤–٨ ساڵ)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Star counter -->
+        <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl px-3 py-1.5 flex items-center gap-1.5 shadow-sm">
+          <span class="text-lg sm:text-xl">⭐</span>
+          <span id="starCount" class="font-num font-black text-amber-700 text-base sm:text-lg">0</span>
+        </div>
+        <!-- Sound toggle -->
+        <button id="soundToggleBtn" onclick="toggleMute()" class="btn-3d bg-sky-100 border-2 border-sky-300 text-sky-700 rounded-2xl px-3 py-1.5 text-lg font-bold" title="دەنگ">
+          🔊
+        </button>
+        <!-- Parent Dashboard button -->
+        <button onclick="openParentModal()" class="btn-3d bg-violet-100 border-2 border-violet-300 text-violet-700 rounded-2xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-extrabold flex items-center gap-1">
+          <span>👨‍👩‍👧</span>
+          <span class="hidden sm:inline">دایک و باوک</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Navigation Pills -->
+    <nav class="max-w-6xl mx-auto px-2 pb-2.5 overflow-x-auto flex items-center gap-1.5 sm:gap-2 no-scrollbar">
+      <button data-nav="home" onclick="switchSection('home')" class="nav-btn btn-3d shrink-0 px-3 py-1.5 rounded-2xl bg-sky-500 text-white font-bold text-xs sm:text-sm">🏠 سەرەکی</button>
+      <button data-nav="kurdish" onclick="switchSection('kurdish')" class="nav-btn btn-3d shrink-0 px-3 py-1.5 rounded-2xl bg-rose-500 text-white font-bold text-xs sm:text-sm">✏️ کوردی و نووسین</button>
+      <button data-nav="quran" onclick="switchSection('quran')" class="nav-btn btn-3d shrink-0 px-3 py-1.5 rounded-2xl bg-emerald-500 text-white font-bold text-xs sm:text-sm">📖 قورئان</button>
+      <button data-nav="arabic" onclick="switchSection('arabic')" class="nav-btn btn-3d shrink-0 px-3 py-1.5 rounded-2xl bg-amber-500 text-white font-bold text-xs sm:text-sm">🌙 عەرەبی</button>
+      <button data-nav="science" onclick="switchSection('science')" class="nav-btn btn-3d shrink-0 px-3 py-1.5 rounded-2xl bg-cyan-500 text-white font-bold text-xs sm:text-sm">🔬 زانای بچووک</button>
+      <button data-nav="games" onclick="switchSection('games')" class="nav-btn btn-3d shrink-0 px-3 py-1.5 rounded-2xl bg-purple-500 text-white font-bold text-xs sm:text-sm">🎮 یارییەکان</button>
+      <button data-nav="stories" onclick="switchSection('stories')" class="nav-btn btn-3d shrink-0 px-3 py-1.5 rounded-2xl bg-pink-500 text-white font-bold text-xs sm:text-sm">📚 چیرۆک و ژیان</button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-5">
+
+    <!-- ==================== 1. HOME SECTION ==================== -->
+    <section id="sec-home" class="app-section space-y-6">
+      <div class="card-3d bg-gradient-to-l from-sky-400 via-indigo-400 to-purple-500 text-white p-5 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-5">
+        <div class="space-y-2 text-center md:text-right">
+          <span class="inline-block bg-white/25 px-3 py-1 rounded-full text-xs sm:text-sm font-bold">بەخێربێیت بۆ دنیای فێربوون! 🎉</span>
+          <h2 class="text-2xl sm:text-4xl font-black leading-snug">بە یاری و خۆشی فێری کوردی، قورئان، عەرەبی و زانست ببە!</h2>
+          <p class="text-sm sm:text-base text-white/90 font-semibold">ئێستا بە ٥ یاریی زۆر پرۆفیشناڵ و عەمەلی، بەشی دەوڵەمەندی زمانی کوردی، قورئان، عەرەبی و زانست بۆ منداڵانی ٤ تا ٨ ساڵ!</p>
+          <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-2.5">
+            <button onclick="switchSection('kurdish')" class="btn-3d bg-amber-300 text-slate-900 font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base">✏️ فێربوونی کوردی و نووسین</button>
+            <button onclick="switchSection('games'); openGameTab('flick');" class="btn-3d bg-emerald-400 text-slate-900 font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base">⚽ یاری تۆپی پێ</button>
+          </div>
+        </div>
+        <div class="text-7xl sm:text-8xl float-slow select-none">🦁⚽✏️</div>
+      </div>
+
+      <!-- Quick Access Cards Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <div onclick="switchSection('kurdish')" class="card-3d cursor-pointer bg-white border-4 border-rose-300 p-4 text-center space-y-1.5">
+          <div class="text-4xl">✏️</div>
+          <h3 class="font-black text-rose-600 text-sm sm:text-base">کوردی و نووسین</h3>
+          <p class="text-[11px] text-slate-500 font-bold">٣٣ پیت، ژمارە، پیتکێشان</p>
+        </div>
+        <div onclick="switchSection('quran')" class="card-3d cursor-pointer bg-white border-4 border-emerald-300 p-4 text-center space-y-1.5">
+          <div class="text-4xl">📖</div>
+          <h3 class="font-black text-emerald-600 text-sm sm:text-base">قورئانی پیرۆز</h3>
+          <p class="text-[11px] text-slate-500 font-bold">١١٤ سوورەت و قارییەکان</p>
+        </div>
+        <div onclick="switchSection('arabic')" class="card-3d cursor-pointer bg-white border-4 border-amber-300 p-4 text-center space-y-1.5">
+          <div class="text-4xl">🌙</div>
+          <h3 class="font-black text-amber-600 text-sm sm:text-base">زمانی عەرەبی</h3>
+          <p class="text-[11px] text-slate-500 font-bold">گۆرانی، وتووێژ، وشە</p>
+        </div>
+        <div onclick="switchSection('science')" class="card-3d cursor-pointer bg-white border-4 border-cyan-300 p-4 text-center space-y-1.5">
+          <div class="text-4xl">🦁</div>
+          <h3 class="font-black text-cyan-600 text-sm sm:text-base">زانای بچووک</h3>
+          <p class="text-[11px] text-slate-500 font-bold">دەنگی ئاژەڵ، هەسارە</p>
+        </div>
+        <div onclick="switchSection('games')" class="card-3d cursor-pointer bg-white border-4 border-purple-300 p-4 text-center space-y-1.5">
+          <div class="text-4xl">⚽</div>
+          <h3 class="font-black text-purple-600 text-sm sm:text-base">یارییەکان</h3>
+          <p class="text-[11px] text-slate-500 font-bold">تۆپی پێ، یادەوەری، ڕەنگ</p>
+        </div>
+        <div onclick="switchSection('stories')" class="card-3d cursor-pointer bg-white border-4 border-pink-300 p-4 text-center space-y-1.5">
+          <div class="text-4xl">📚</div>
+          <h3 class="font-black text-pink-600 text-sm sm:text-base">چیرۆک و ژیان</h3>
+          <p class="text-[11px] text-slate-500 font-bold">چیرۆک و ڕەوشتی جوان</p>
+        </div>
+      </div>
+
+      <!-- Daily Reward Banner -->
+      <div class="card-3d bg-white border-4 border-amber-300 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-4xl">🎁</span>
+          <div>
+            <h3 class="font-black text-slate-800 text-base sm:text-lg">خەڵاتی ڕۆژانەی زیرەکی!</h3>
+            <p class="text-xs sm:text-sm text-slate-500 font-semibold">هەموو ڕۆژێک کلیک بکە و ٥ ئەستێرە وەربگرە.</p>
+          </div>
+        </div>
+        <button onclick="claimDailyReward()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base">
+          وەرگرتنی خەڵات ⭐
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. KURDISH LITERACY & WRITING SECTION ==================== -->
+    <section id="sec-kurdish" class="app-section hidden space-y-5">
+      <div class="card-3d bg-gradient-to-l from-rose-500 to-orange-400 text-white p-5">
+        <h2 class="text-2xl sm:text-3xl font-black">✏️ فێربوونی کوردی و نووسین</h2>
+        <p class="text-sm sm:text-base font-semibold text-white/95 mt-1">بۆ منداڵانی پێش-خوێندەواری: ٣٣ پیتە کوردییەکە، ژمارەکان، تەختەی نووسین و لێکدانی بزوێنەکان.</p>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="openKurdishTab('letters')" id="ktab-letters" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300 tab-active">🔤 پیتە کوردییەکان (٣٣)</button>
+        <button onclick="openKurdishTab('numbers')" id="ktab-numbers" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300">🔢 ژمارەکان (٠–١٠)</button>
+        <button onclick="openKurdishTab('tracing')" id="ktab-tracing" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300">✍️ تەختەی نووسین و پیتکێشان</button>
+        <button onclick="openKurdishTab('syllables')" id="ktab-syllables" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300">🧩 لێکدانی بزوێنەکان</button>
+        <button onclick="openKurdishTab('kquiz')" id="ktab-kquiz" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300">🎯 تاقیکردنەوەی پیت</button>
+        <button onclick="openKurdishTab('kvocab')" id="ktab-kvocab" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300">📚 وشە بنەڕەتییەکان</button>
+        <button onclick="openKurdishTab('ksentence')" id="ktab-ksentence" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300">📝 دروستکردنی ڕستە</button>
+        <button onclick="openKurdishTab('kcolors')" id="ktab-kcolors" class="ktab btn-3d px-4 py-2 rounded-2xl bg-white text-rose-600 font-black text-sm border-2 border-rose-300">🎨 ڕەنگ و شێوەکان</button>
+      </div>
+
+      <!-- 2A. 33 Kurdish Letters -->
+      <div id="kpanel-letters" class="kpanel space-y-4">
+        <div id="bigLetterDisplay" class="card-3d bg-white border-4 border-rose-300 p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 text-center">
+          <div id="activeLetterChar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-rose-100 border-4 border-rose-400 flex items-center justify-center text-6xl font-black text-rose-600">ئ</div>
+          <div class="space-y-1">
+            <div id="activeLetterEmoji" class="text-5xl">🍎</div>
+            <div id="activeLetterWord" class="text-2xl sm:text-3xl font-black text-slate-800">ئەپڵ / ئاو</div>
+            <button onclick="speakCurrentKurdishLetter()" class="btn-3d bg-rose-500 text-white font-bold px-4 py-1.5 rounded-xl text-sm mt-1">🔊 گوێ بگرە</button>
+          </div>
+        </div>
+        <div id="kurdishLettersGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-11 gap-2.5"></div>
+      </div>
+
+      <!-- 2B. Kurdish Numbers 0-10 & Mini Quiz -->
+      <div id="kpanel-numbers" class="kpanel hidden space-y-5">
+        <div id="kurdishNumbersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        <!-- Counting Quiz -->
+        <div class="card-3d bg-white border-4 border-amber-300 p-5 text-center space-y-3">
+          <h3 class="text-xl font-black text-amber-600">🎯 یاری ژماردن (چەند دانە دەبینیت؟)</h3>
+          <div id="countQuizEmojis" class="text-4xl sm:text-5xl tracking-widest py-2 min-h-[64px]"></div>
+          <div id="countQuizOptions" class="flex justify-center flex-wrap gap-3"></div>
+          <p id="countQuizMsg" class="font-bold text-sm text-slate-600"></p>
+        </div>
+      </div>
+
+      <!-- 2C. Interactive Tracing Canvas -->
+      <div id="kpanel-tracing" class="kpanel hidden space-y-4">
+        <div class="card-3d bg-white border-4 border-sky-300 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-sky-700">✍️ بە پەنجە یان ماوس پیت و ژمارە بنووسە</h3>
+              <p class="text-xs sm:text-sm text-slate-500 font-semibold">پیتێک یان ژمارەیەک هەڵبژێرە و لەسەر هێڵە خۆڵەمێشییەکە بنووسە!</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setTraceColor('#ef4444')" class="w-8 h-8 rounded-full bg-red-500 border-2 border-white shadow"></button>
+              <button onclick="setTraceColor('#3b82f6')" class="w-8 h-8 rounded-full bg-blue-500 border-2 border-white shadow"></button>
+              <button onclick="setTraceColor('#22c55e')" class="w-8 h-8 rounded-full bg-green-500 border-2 border-white shadow"></button>
+              <button onclick="setTraceColor('#a855f7')" class="w-8 h-8 rounded-full bg-purple-500 border-2 border-white shadow"></button>
+              <button onclick="setTraceColor('#f97316')" class="w-8 h-8 rounded-full bg-orange-500 border-2 border-white shadow"></button>
+            </div>
+          </div>
+
+          <!-- Guide selector -->
+          <div id="traceGuideButtons" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- Canvas wrapper -->
+          <div class="relative w-full max-w-md mx-auto bg-amber-50 border-4 border-dashed border-sky-400 rounded-3xl overflow-hidden shadow-inner" style="height: 300px;">
+            <canvas id="tracingCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2.5">
+            <button onclick="clearTraceCanvas()" class="btn-3d bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-2xl text-sm">🧹 سڕینەوە</button>
+            <button onclick="undoTraceStroke()" class="btn-3d bg-amber-200 text-amber-900 font-bold px-4 py-2 rounded-2xl text-sm">↩️ گەڕانەوە</button>
+            <button onclick="rewardTracing()" class="btn-3d bg-emerald-500 text-white font-black px-5 py-2 rounded-2xl text-sm">⭐ ئافەرین! نووسیت</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D. Syllable Combining -->
+      <div id="kpanel-syllables" class="kpanel hidden space-y-4">
+        <div class="card-3d bg-white border-4 border-purple-300 p-5 text-center space-y-3">
+          <h3 class="text-xl font-black text-purple-700">🧩 لێکدانی بزوێنەکان و سادەکردنەوەی خوێندنەوە</h3>
+          <p class="text-xs sm:text-sm text-slate-500 font-semibold">کلیک لە هەر کارتێک بکە بۆ بینینی چۆنیەتی پێکەوەلکانی پیتەکان!</p>
+          <div id="syllablesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2"></div>
+        </div>
+      </div>
+
+      <!-- 2E. Kurdish Letter Quiz -->
+      <div id="kpanel-kquiz" class="kpanel hidden space-y-4">
+        <div class="card-3d bg-white border-4 border-rose-300 p-5 text-center space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xl font-black text-rose-600">🎯 ئەم وشەیە بە چ پیتێک دەست پێدەکات؟</h3>
+            <span class="bg-amber-100 text-amber-800 border-2 border-amber-300 px-3 py-1 rounded-xl font-black text-sm">خاڵ: <span id="kQuizScore" class="font-num">0</span></span>
+          </div>
+          <div id="kQuizEmoji" class="text-7xl py-2 select-none">🍎</div>
+          <div id="kQuizHint" class="text-lg sm:text-xl font-black text-slate-700">...</div>
+          <div id="kQuizOptions" class="flex flex-wrap justify-center gap-3"></div>
+          <p id="kQuizMsg" class="font-bold text-sm text-slate-600 min-h-[24px]"></p>
+          <button onclick="nextKurdishLetterQuiz()" class="btn-3d bg-rose-500 text-white font-black px-5 py-2 rounded-2xl text-sm">➡️ پرسیاری دواتر</button>
+        </div>
+      </div>
+
+      <!-- 2F. Kurdish Basic Vocabulary by Category -->
+      <div id="kpanel-kvocab" class="kpanel hidden space-y-4">
+        <div class="card-3d bg-white border-4 border-orange-300 p-4 sm:p-5 space-y-4">
+          <div class="text-center space-y-1">
+            <h3 class="text-xl font-black text-orange-600">📚 فێربوونی وشە بنەڕەتییەکانی کوردی</h3>
+            <p class="text-xs sm:text-sm text-slate-500 font-semibold">بەشێک هەڵبژێرە و کلیک لە هەر کارتێک بکە بۆ بینینی بڕگەکانی!</p>
+          </div>
+          <div id="kVocabCats" class="flex flex-wrap justify-center gap-2"></div>
+          <div id="kVocabGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- 2G. Kurdish Short Sentence Builder -->
+      <div id="kpanel-ksentence" class="kpanel hidden space-y-4">
+        <div class="card-3d bg-white border-4 border-teal-300 p-4 sm:p-5 text-center space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xl font-black text-teal-700">📝 ڕستەی کوردی دروست بکە</h3>
+            <span class="bg-teal-100 text-teal-800 border-2 border-teal-300 px-3 py-1 rounded-xl font-black text-sm">ڕستە: <span id="kSentIdx" class="font-num">1</span></span>
+          </div>
+          <div id="kSentEmoji" class="text-6xl py-1 select-none">👦🍎</div>
+          <p id="kSentClue" class="text-sm font-bold text-slate-500">وشەکان بە ڕێکی دابنێ بۆ دروستکردنی ڕستەیەکی جوان:</p>
+          <div id="kSentAnswer" class="min-h-[60px] bg-teal-50 border-4 border-dashed border-teal-300 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2"></div>
+          <div id="kSentBank" class="flex flex-wrap items-center justify-center gap-2"></div>
+          <p id="kSentMsg" class="font-bold text-sm text-slate-600 min-h-[24px]"></p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="clearSentenceAnswer()" class="btn-3d bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-2xl text-sm">🧹 سڕینەوە</button>
+            <button onclick="checkKurdishSentence()" class="btn-3d bg-emerald-500 text-white font-black px-5 py-2 rounded-2xl text-sm">✅ پشکنین</button>
+            <button onclick="nextKurdishSentence()" class="btn-3d bg-teal-500 text-white font-black px-4 py-2 rounded-2xl text-sm">➡️ ڕستەی دواتر</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2H. Kurdish Colors & Shapes -->
+      <div id="kpanel-kcolors" class="kpanel hidden space-y-4">
+        <div class="card-3d bg-white border-4 border-pink-300 p-4 sm:p-5 space-y-5">
+          <h3 class="text-xl font-black text-pink-600 text-center">🎨 ڕەنگەکان و شێوە ئەندازەییەکان بە کوردی</h3>
+          <div>
+            <h4 class="font-black text-slate-700 mb-2">🌈 ڕەنگەکان:</h4>
+            <div id="kColorsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+          </div>
+          <div>
+            <h4 class="font-black text-slate-700 mb-2">🔷 شێوەکان:</h4>
+            <div id="kShapesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+          <div class="bg-pink-50 border-4 border-pink-200 rounded-3xl p-4 text-center space-y-3">
+            <h4 class="font-black text-pink-700">🎯 تاقیکردنەوەی ڕەنگ و شێوە</h4>
+            <div id="kCSPrompt" class="text-lg font-black text-slate-800">...</div>
+            <div id="kCSOptions" class="flex flex-wrap justify-center gap-3"></div>
+            <p id="kCSMsg" class="font-bold text-sm text-slate-600 min-h-[22px]"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. QURAN SECTION ==================== -->
+    <section id="sec-quran" class="app-section hidden space-y-5">
+      <div class="card-3d bg-gradient-to-l from-emerald-600 to-teal-500 text-white p-5">
+        <h2 class="text-2xl sm:text-3xl font-black">📖 قورئانی پیرۆز (١١٤ سوورەت)</h2>
+        <p class="text-sm sm:text-base font-semibold text-white/95 mt-1">گوێگرتن بە ئایەت بە ئایەت یان بە تەواوی سوورەت بە دەنگی قارییە خۆشەویستەکان.</p>
+      </div>
+
+      <div class="card-3d bg-white border-4 border-emerald-300 p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-emerald-700 mb-1">قاری هەڵبژێرە:</label>
+            <select id="reciterSelect" onchange="onReciterOrSurahChange()" class="w-full p-2.5 rounded-2xl border-2 border-emerald-300 bg-emerald-50 font-bold text-slate-800 text-sm">
+              <option value="ar.alafasy">مەشاری عەفاسی (ئایەت بە ئایەت ✅)</option>
+              <option value="ar.husary">مەحمود خەلیل حوسەری (ئایەت بە ئایەت ✅)</option>
+              <option value="ar.minshawi">محەممەد سدیق منشاوی (ئایەت بە ئایەت ✅)</option>
+              <option value="ar.abdulbasitmurattal">عەبدولباست عەبدولسەمەد (ئایەت بە ئایەت ✅)</option>
+              <option value="peshawa">مامۆستا پێشەوا قادر کوردی (تەواوی سوورەت 🎧)</option>
+              <option value="raad">ڕەعد محەممەد کوردی (تەواوی سوورەت 🎧)</option>
+              <option value="islam">ئیسلام سوبحی (تەواوی سوورەت 🎧)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-emerald-700 mb-1">سوورەت هەڵبژێرە (١–١١٤):</label>
+            <select id="surahSelect" onchange="onReciterOrSurahChange()" class="w-full p-2.5 rounded-2xl border-2 border-emerald-300 bg-emerald-50 font-bold text-slate-800 text-sm"></select>
+          </div>
+        </div>
+
+        <!-- Note for full-surah reciters -->
+        <div id="reciterNote" class="hidden bg-amber-100 border-2 border-amber-400 text-amber-900 font-bold text-xs sm:text-sm p-3 rounded-2xl">
+          ℹ️ ئەم قارییە بە شێوەی تەواوی سوورەتە، گوێ بگرە! ئەگەر کلیک لە ئایەتێک بکەیت، بە دەنگی عەفاسی ئەو ئایەتەت بۆ دەخوێنرێتەوە بۆ ئەوەی بێدەنگ نەبێت.
+        </div>
+
+        <!-- Visible Full-Surah Audio Player -->
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-extrabold text-emerald-800">
+            <span id="fullSurahLabel">🎧 خوێندنەوەی تەواوی سوورەت:</span>
+            <span id="quranStatus" class="text-emerald-600">ئامادەیە</span>
+          </div>
+          <audio id="quranAudioPlayer" controls class="w-full rounded-xl"></audio>
+        </div>
+
+        <!-- Ayah-by-Ayah List -->
+        <div id="ayahListContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pl-1">
+          <p class="text-center text-slate-500 font-bold py-6">سوورەتێک هەڵبژێرە بۆ بینینی ئایەتەکان...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ARABIC SECTION ==================== -->
+    <section id="sec-arabic" class="app-section hidden space-y-5">
+      <div class="card-3d bg-gradient-to-l from-amber-500 to-yellow-400 text-slate-900 p-5">
+        <h2 class="text-2xl sm:text-3xl font-black">🌙 فێربوونی زمانی عەرەبی</h2>
+        <p class="text-sm sm:text-base font-bold text-slate-800/90 mt-1">کلیک لە هەر وشە و ڕستەیەک بکە بۆ بیستنی خوێندنەوەی ڕوونی عەرەبی!</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="openArabicTab('vocab')" id="atab-vocab" class="atab btn-3d px-4 py-2 rounded-2xl bg-white text-amber-700 font-black text-sm border-2 border-amber-300 tab-active">🍎 وشەکان</button>
+        <button onclick="openArabicTab('dialog')" id="atab-dialog" class="atab btn-3d px-4 py-2 rounded-2xl bg-white text-amber-700 font-black text-sm border-2 border-amber-300">💬 وتووێژ</button>
+        <button onclick="openArabicTab('colors')" id="atab-colors" class="atab btn-3d px-4 py-2 rounded-2xl bg-white text-amber-700 font-black text-sm border-2 border-amber-300">🎨 ڕەنگ و جەستە</button>
+      </div>
+
+      <div id="apanel-vocab" class="apanel grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      <div id="apanel-dialog" class="apanel hidden space-y-3"></div>
+      <div id="apanel-colors" class="apanel hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- ==================== 5. SCIENCE / ANIMALS SECTION ==================== -->
+    <section id="sec-science" class="app-section hidden space-y-5">
+      <div class="card-3d bg-gradient-to-l from-cyan-500 to-blue-500 text-white p-5">
+        <h2 class="text-2xl sm:text-3xl font-black">🔬 زانای بچووک – ئاژەڵەکان و هەسارەکان</h2>
+        <p class="text-sm sm:text-base font-semibold text-white/95 mt-1">کلیک لە هەر ئاژەڵێک بکە بۆ بیستنی دەنگی ڕاستەقینەی ئاژەڵەکە و ناوەکەی!</p>
+      </div>
+
+      <h3 class="text-xl font-black text-cyan-800">🦁 دەنگی ئاژەڵەکان (١٠ ئاژەڵ بە دەنگی جیاواز)</h3>
+      <div id="animalsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+
+      <h3 class="text-xl font-black text-indigo-800 pt-2">🪐 هەسارەکانی کۆمەڵەی خۆر</h3>
+      <div id="planetsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- ==================== 6. GAMES SECTION (5 Flagship Polished Mobile Games) ==================== -->
+    <section id="sec-games" class="app-section hidden space-y-5">
+      <div class="card-3d bg-gradient-to-l from-purple-600 via-indigo-600 to-sky-500 text-white p-5">
+        <h2 class="text-2xl sm:text-3xl font-black">🎮 ٥ یاریی نایاب و عەمەلی</h2>
+        <p class="text-sm sm:text-base font-semibold text-white/95 mt-1">بە کوالێتی بەرز و زۆر ئاسان بۆ مۆبایل — دەتوانیت تەنها یان لەگەڵ دایک، باوک و هاوڕێکەت یاری بکەیت!</p>
+      </div>
+
+      <!-- 5 Big Clean Game Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <button onclick="openGameTab('flick')" id="gtab-flick" class="gtab btn-3d p-3 rounded-2xl bg-white text-emerald-700 font-black text-xs sm:text-sm border-2 border-emerald-300 flex flex-col items-center gap-1 tab-active">
+          <span class="text-2xl">⚽</span><span>تۆپی پێی پەنجەکێشان</span>
+        </button>
+        <button onclick="openGameTab('xo')" id="gtab-xo" class="gtab btn-3d p-3 rounded-2xl bg-white text-rose-600 font-black text-xs sm:text-sm border-2 border-rose-300 flex flex-col items-center gap-1">
+          <span class="text-2xl">❌⭕</span><span>یاری X و O</span>
+        </button>
+        <button onclick="openGameTab('c4')" id="gtab-c4" class="gtab btn-3d p-3 rounded-2xl bg-white text-sky-700 font-black text-xs sm:text-sm border-2 border-sky-300 flex flex-col items-center gap-1">
+          <span class="text-2xl">🔴🟡</span><span>٤ لەسەر یەک</span>
+        </button>
+        <button onclick="openGameTab('math')" id="gtab-math" class="gtab btn-3d p-3 rounded-2xl bg-white text-amber-700 font-black text-xs sm:text-sm border-2 border-amber-300 flex flex-col items-center gap-1">
+          <span class="text-2xl">🧮</span><span>پێشبڕکێی بیرکاری</span>
+        </button>
+        <button onclick="openGameTab('memory')" id="gtab-memory" class="gtab btn-3d p-3 rounded-2xl bg-white text-purple-700 font-black text-xs sm:text-sm border-2 border-purple-300 flex flex-col items-center gap-1 col-span-2 sm:col-span-1">
+          <span class="text-2xl">🃏</span><span>یادەوەری وێنەکان</span>
+        </button>
+      </div>
+
+      <!-- 1. SOCCER STARS (FLICK FOOTBALL) -->
+      <div id="gpanel-flick" class="gpanel card-3d bg-white border-4 border-emerald-400 p-3 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-emerald-700">⚽ تۆپی پێی پەنجەکێشان (Soccer Stars)</h3>
+            <p class="text-xs text-slate-500 font-semibold">یەکێک لە پولە شینەکانت بگرە و بەرەو دواوە ڕایبکێشە بۆ لێدانی تۆپەکە!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 font-black text-xs sm:text-sm">
+            <span class="bg-sky-100 text-sky-800 px-3 py-1 rounded-xl border-2 border-sky-300">💙 شین: <span id="flickBlueScore" class="font-num">0</span></span>
+            <span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-xl border-2 border-rose-300">❤️ سوور: <span id="flickRedScore" class="font-num">0</span></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3 py-2 text-xs font-black">
+          <div class="flex items-center gap-2">
+            <span id="flickTurnBadge" class="bg-sky-500 text-white px-3 py-1 rounded-xl">نۆرەی: 💙 تیپی شین</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setFlickMode('ai')" id="flickMode-ai" class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white border border-emerald-600">🤖 بەرامبەر کۆمپیوتەر</button>
+            <button onclick="setFlickMode('2p')" id="flickMode-2p" class="px-2.5 py-1 rounded-xl bg-white text-emerald-700 border border-emerald-300">👥 ٢ یاریزان</button>
+            <button onclick="resetFlickGame()" class="btn-3d bg-amber-300 text-slate-900 px-3 py-1 rounded-xl">🔄 نوێ</button>
+          </div>
+        </div>
+
+        <div class="relative w-full max-w-3xl mx-auto rounded-3xl overflow-hidden border-4 border-emerald-800 shadow-xl bg-emerald-700" style="height: 330px;">
+          <canvas id="flickCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <div id="flickBanner" class="hidden absolute inset-0 flex items-center justify-center bg-black/35 pointer-events-none">
+            <div id="flickBannerText" class="bg-white border-4 border-amber-400 text-emerald-700 font-black text-3xl px-6 py-3 rounded-3xl shadow-2xl pop-anim">گۆۆۆۆۆڵ! 🎉</div>
+          </div>
+        </div>
+        <p class="text-center text-[11px] font-bold text-slate-400">یەکەم تیپ بگاتە ٣ گۆڵ براوەیە! بە هێمنی و بە یەک پەنجە یاری دەکرێت.</p>
+      </div>
+
+      <!-- 2. TIC-TAC-TOE (X & O) -->
+      <div id="gpanel-xo" class="gpanel hidden card-3d bg-white border-4 border-rose-300 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-rose-600">❌⭕ یاری کلاسیکی X و O</h3>
+            <p class="text-xs text-slate-500 font-semibold">سێ دانە لەسەر هێڵێک ڕێک بخە (ستوونی، ئاسۆیی، یان لار)!</p>
+          </div>
+          <div class="flex items-center gap-1.5 font-black text-xs sm:text-sm">
+            <span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-xl border-2 border-rose-300">❌ <span id="xoScoreX" class="font-num">0</span></span>
+            <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-xl border-2 border-slate-300">یەکسان <span id="xoScoreD" class="font-num">0</span></span>
+            <span class="bg-sky-100 text-sky-700 px-3 py-1 rounded-xl border-2 border-sky-300">⭕ <span id="xoScoreO" class="font-num">0</span></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-rose-50 border-2 border-rose-200 rounded-2xl px-3 py-2 text-xs font-black">
+          <span id="xoStatus" class="text-rose-700 text-sm">نۆرەی: ❌</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setXOMode('ai')" id="xoMode-ai" class="px-2.5 py-1 rounded-xl bg-rose-500 text-white border border-rose-600">🤖 بەرامبەر کۆمپیوتەر</button>
+            <button onclick="setXOMode('2p')" id="xoMode-2p" class="px-2.5 py-1 rounded-xl bg-white text-rose-600 border border-rose-300">👥 ٢ یاریزان</button>
+            <button onclick="resetXOBoard()" class="btn-3d bg-amber-300 text-slate-900 px-3 py-1 rounded-xl">🔄 دووبارە</button>
+          </div>
+        </div>
+
+        <div id="xoBoard" class="grid grid-cols-3 gap-3 max-w-xs mx-auto"></div>
+      </div>
+
+      <!-- 3. CONNECT 4 -->
+      <div id="gpanel-c4" class="gpanel hidden card-3d bg-white border-4 border-sky-400 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-sky-700">🔴🟡 یاری ٤ لەسەر یەک (Connect 4)</h3>
+            <p class="text-xs text-slate-500 font-semibold">پەنجە لە هەر ستوونێک بدە بۆ خستنەخوارەوەی پولەکەت؛ یەکەم کەس ٤ دانە ڕێک بخات براوەیە!</p>
+          </div>
+          <div class="flex items-center gap-1.5 font-black text-xs sm:text-sm">
+            <span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-xl border-2 border-rose-300">🔴 <span id="c4ScoreR" class="font-num">0</span></span>
+            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-xl border-2 border-amber-300">🟡 <span id="c4ScoreY" class="font-num">0</span></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-sky-50 border-2 border-sky-200 rounded-2xl px-3 py-2 text-xs font-black">
+          <span id="c4Status" class="text-sky-800 text-sm">نۆرەی: 🔴 سوور</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setC4Mode('ai')" id="c4Mode-ai" class="px-2.5 py-1 rounded-xl bg-sky-500 text-white border border-sky-600">🤖 بەرامبەر کۆمپیوتەر</button>
+            <button onclick="setC4Mode('2p')" id="c4Mode-2p" class="px-2.5 py-1 rounded-xl bg-white text-sky-700 border border-sky-300">👥 ٢ یاریزان</button>
+            <button onclick="resetC4Board()" class="btn-3d bg-amber-300 text-slate-900 px-3 py-1 rounded-xl">🔄 دووبارە</button>
+          </div>
+        </div>
+
+        <div class="max-w-md mx-auto bg-gradient-to-b from-blue-500 to-blue-700 p-3 sm:p-4 rounded-3xl border-4 border-blue-800 shadow-2xl">
+          <div id="c4Board" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 4. SMART MATH CHALLENGE -->
+      <div id="gpanel-math" class="gpanel hidden card-3d bg-white border-4 border-amber-400 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-amber-700">🧮 پێشبڕکێی بیرکاری و زیرەکی</h3>
+            <p class="text-xs text-slate-500 font-semibold">وەڵامی دروست هەڵبژێرە، زنجیرەیی ببە و ئەستێرە کۆ بکەرەوە!</p>
+          </div>
+          <div class="flex items-center gap-2 font-black text-xs sm:text-sm">
+            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-xl border-2 border-amber-300">خاڵ: <span id="mathScore" class="font-num">0</span></span>
+            <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-xl border-2 border-orange-300">🔥 <span id="mathStreak" class="font-num">0</span></span>
+          </div>
+        </div>
+
+        <div class="flex justify-center gap-2 text-xs font-black">
+          <button onclick="setMathLevel('easy')" id="mLvl-easy" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white border border-amber-600">ئاسان (١–١٠)</button>
+          <button onclick="setMathLevel('mid')" id="mLvl-mid" class="px-3 py-1.5 rounded-xl bg-white text-amber-700 border border-amber-300">مامناوەند (١–٢٠)</button>
+          <button onclick="setMathLevel('hard')" id="mLvl-hard" class="px-3 py-1.5 rounded-xl bg-white text-amber-700 border border-amber-300">زیرەک (+ و - و ×)</button>
+        </div>
+
+        <div class="bg-amber-50 border-4 border-amber-200 rounded-3xl p-5 text-center space-y-3 max-w-lg mx-auto">
+          <div id="mathVisual" class="text-2xl sm:text-3xl tracking-wide min-h-[36px]"></div>
+          <div id="mathQuestion" class="font-num text-4xl sm:text-5xl font-black text-slate-800" dir="ltr">3 + 2 = ?</div>
+          <div id="mathOptions" class="grid grid-cols-2 gap-3 pt-2"></div>
+          <p id="mathMsg" class="font-bold text-sm text-slate-600 min-h-[24px]"></p>
+        </div>
+      </div>
+
+      <!-- 5. POLISHED MEMORY MATCH -->
+      <div id="gpanel-memory" class="gpanel hidden card-3d bg-white border-4 border-purple-300 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-purple-700">🃏 یاری یادەوەری وێنەکان</h3>
+            <p class="text-xs text-slate-500 font-semibold">کارتە هاوتاکان بدۆزەرەوە بە کەمترین جووڵە!</p>
+          </div>
+          <div class="flex items-center gap-2 font-black text-xs sm:text-sm">
+            <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-xl border-2 border-purple-300">جووڵە: <span id="memMoves" class="font-num">0</span></span>
+            <button onclick="initMemoryGame()" class="btn-3d bg-purple-500 text-white px-4 py-1 rounded-xl">🔄 نوێ</button>
+          </div>
+        </div>
+        <div id="memoryGrid" class="grid grid-cols-4 gap-2.5 sm:gap-3 max-w-md mx-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. STORIES & DAILY LIFE ==================== -->
+    <section id="sec-stories" class="app-section hidden space-y-5">
+      <div class="card-3d bg-gradient-to-l from-pink-500 to-rose-400 text-white p-5">
+        <h2 class="text-2xl sm:text-3xl font-black">📚 چیرۆک و ڕەوشتی جوان</h2>
+        <p class="text-sm sm:text-base font-semibold text-white/95 mt-1">چیرۆکە پەروەردەییەکان و خووی ڕۆژانەی منداڵی زیرەک.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-3d bg-white border-4 border-pink-300 p-5 space-y-2">
+          <div class="text-4xl">🐰🐢</div>
+          <h3 class="text-xl font-black text-pink-600">کەروێشک و کیسەڵ</h3>
+          <p class="text-sm text-slate-700 font-semibold leading-relaxed">کەروێشکێکی لەخۆبایی پێی وابوو هەمیشە دەباتەوە، بەڵام کیسەڵەکە بە ئارامی و بەردەوامی ڕۆیشت و پێش کەوت. وانە: هەوڵدان و سەبر کلیلی سەرکەوتنە!</p>
+        </div>
+        <div class="card-3d bg-white border-4 border-sky-300 p-5 space-y-2">
+          <div class="text-4xl">🪥🧼</div>
+          <h3 class="text-xl font-black text-sky-600">خووی ڕۆژانەی تەندروست</h3>
+          <p class="text-sm text-slate-700 font-semibold leading-relaxed">هەموو بەیانی و شەوێک ددانەکانمان دەشۆین، پێش نانخواردن دەستەکانمان بە سابوون دەشۆین و سڵاو لە دایک و باوکمان دەکەین.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PARENT DASHBOARD MODAL (PIN: 1234) -->
+  <div id="parentModal" class="fixed inset-0 z-[900] hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d bg-white border-4 border-violet-400 w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-violet-700">👨‍👩‍👧 بەشی دایک و باوک</h3>
+        <button onclick="closeParentModal()" class="w-9 h-9 rounded-full bg-slate-100 font-black text-slate-600">✕</button>
+      </div>
+
+      <!-- PIN View -->
+      <div id="parentPinView" class="space-y-3 text-center">
+        <p class="text-sm font-bold text-slate-600">تکایە کۆدی نهێنی بنووسە (کۆدی بنەڕەتی: 1234)</p>
+        <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" class="w-40 mx-auto block text-center text-2xl font-num font-black tracking-widest border-4 border-violet-300 rounded-2xl p-2 focus:outline-none focus:border-violet-500" placeholder="••••" />
+        <button onclick="verifyParentPin()" class="btn-3d bg-violet-600 text-white font-black px-6 py-2 rounded-2xl">چوونەژوورەوە</button>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="parentDashView" class="hidden space-y-4">
+        <div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-4 space-y-1 text-sm font-bold text-slate-700">
+          <div>⭐ کۆی ئەستێرەکان: <span id="dashStars" class="text-amber-600 font-black">0</span></div>
+          <div>⚽ کۆی گۆڵە تۆمارکراوەکان: <span id="dashGoals" class="text-emerald-600 font-black">0</span></div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button onclick="exportProgress()" class="btn-3d bg-emerald-500 text-white font-black py-2.5 rounded-2xl text-sm">📥 هەناردەکردنی ڕاپۆرت (JSON)</button>
+          <button onclick="resetAllProgress()" class="btn-3d bg-rose-100 text-rose-700 font-bold py-2 rounded-2xl text-sm">🗑️ سفرکردنەوەی خاڵەکان</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ---------- STATE & STORAGE ----------
+    const STATE_KEY = 'mndali_zirak_v2';
+    let appState = { stars: 0, totalGoals: 0, muted: false, lastRewardDate: '' };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+      appState = { ...appState, ...saved };
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(appState)); } catch (e) {}
+      document.getElementById('starCount').textContent = appState.stars;
+      document.getElementById('soundToggleBtn').textContent = appState.muted ? '🔇' : '🔊';
+    }
+
+    function addStars(n, msg) {
+      appState.stars += n;
+      saveState();
+      launchConfetti();
+      if (msg) showToast(`${msg} (+${n} ⭐)`);
+    }
+
+    function toggleMute() {
+      appState.muted = !appState.muted;
+      saveState();
+      showToast(appState.muted ? 'دەنگ بێدەنگ کرا 🔇' : 'دەنگ چالاک کرا 🔊');
+    }
+
+    function showToast(text) {
+      const box = document.getElementById('toastBox');
+      box.textContent = text;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function launchConfetti() {
+      const root = document.getElementById('confettiRoot');
+      const colors = ['#f97316', '#ec4899', '#3b82f6', '#22c55e', '#fbbf24', '#8b5cf6'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[i % colors.length];
+        el.style.animationDelay = (Math.random() * 0.4) + 's';
+        root.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+    }
+
+    function claimDailyReward() {
+      const today = new Date().toDateString();
+      if (appState.lastRewardDate === today) {
+        showToast('ئەمڕۆ خەڵاتەکەت وەرگرتووە، سبەینێ دووبارە وەرە! 😊');
+        return;
+      }
+      appState.lastRewardDate = today;
+      playSuccessSound();
+      addStars(5, 'خەڵاتی ڕۆژانەت وەرگرت! ئافەرین');
+    }
+
+    // ---------- WEB AUDIO ENGINE (Rich Real Sounds!) ----------
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+    // Unlock audio on first user gesture
+    document.addEventListener('pointerdown', () => getAudioCtx(), { once: true });
+
+    function playClickTone() {
+      if (appState.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.11);
+    }
+
+    function playSuccessSound() {
+      if (appState.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.26);
+      });
+    }
+
+    // Online TTS with SpeechSynthesis fallback
+    let ttsAudio = new Audio();
+    function speakWord(text, lang = 'ar') {
+      if (appState.muted || !text) return;
+      try {
+        const encoded = encodeURIComponent(text);
+        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encoded}`;
+        ttsAudio.pause();
+        ttsAudio.src = url;
+        ttsAudio.play().catch(() => {
+          // Fallback to browser SpeechSynthesis
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang === 'ar' ? 'ar-SA' : 'en-US';
+            u.rate = 0.88;
+            window.speechSynthesis.speak(u);
+          }
+        });
+      } catch (e) {}
+    }
+
+    // Synthesized Realistic Animal Sound Effects
+    function playAnimalSound(id) {
+      if (appState.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const makeOsc = (type, f1, f2, dur, vol = 0.22, delay = 0) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now + delay);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + delay + dur);
+        g.gain.setValueAtTime(vol, now + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + 0.02);
+      };
+
+      switch (id) {
+        case 'lion': // Deep roar
+          makeOsc('sawtooth', 140, 75, 0.75, 0.28);
+          makeOsc('triangle', 95, 55, 0.8, 0.25, 0.05);
+          break;
+        case 'cat': // Meow
+          makeOsc('triangle', 520, 920, 0.22, 0.2);
+          makeOsc('triangle', 920, 480, 0.35, 0.2, 0.2);
+          break;
+        case 'dog': // Double bark
+          makeOsc('sawtooth', 320, 170, 0.14, 0.22, 0);
+          makeOsc('sawtooth', 340, 160, 0.16, 0.24, 0.2);
+          break;
+        case 'cow': // Moo
+          makeOsc('sawtooth', 150, 118, 0.9, 0.2);
+          makeOsc('sine', 150, 115, 0.9, 0.18);
+          break;
+        case 'sheep': // Baa with vibrato
+          for (let i = 0; i < 6; i++) makeOsc('sawtooth', 340 + (i % 2) * 35, 310, 0.09, 0.15, i * 0.08);
+          break;
+        case 'duck': // Quack quack
+          makeOsc('square', 420, 260, 0.12, 0.14, 0);
+          makeOsc('square', 440, 250, 0.13, 0.14, 0.18);
+          break;
+        case 'rooster': // Cock-a-doodle-doo
+          makeOsc('sawtooth', 500, 780, 0.18, 0.14, 0);
+          makeOsc('sawtooth', 780, 620, 0.15, 0.14, 0.18);
+          makeOsc('sawtooth', 620, 880, 0.28, 0.16, 0.33);
+          break;
+        case 'frog': // Ribbit
+          makeOsc('square', 190, 280, 0.08, 0.14, 0);
+          makeOsc('square', 170, 260, 0.09, 0.14, 0.12);
+          break;
+        case 'bird': // Chirp chirp
+          makeOsc('sine', 1800, 2900, 0.09, 0.14, 0);
+          makeOsc('sine', 2100, 3100, 0.09, 0.14, 0.12);
+          makeOsc('sine', 1900, 2800, 0.09, 0.12, 0.25);
+          break;
+        case 'horse': // Neigh
+          makeOsc('sawtooth', 650, 1100, 0.18, 0.14, 0);
+          makeOsc('sawtooth', 1100, 420, 0.45, 0.16, 0.18);
+          break;
+      }
+    }
+
+    // Soccer Sounds
+    function playKickSound() {
+      if (appState.muted) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.35, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.17);
+    }
+
+    function playWhistleSound() {
+      if (appState.muted) return;
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2400, ctx.currentTime);
+      osc.frequency.setValueAtTime(2600, ctx.currentTime + 0.1);
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.27);
+    }
+
+    // ---------- NAVIGATION ----------
+    function switchSection(name) { if (name !== 'games' && typeof stopAllMiniGames === 'function') stopAllMiniGames();
+      playClickTone();
+      document.querySelectorAll('.app-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('sec-' + name);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('ring-4', b.dataset.nav === name);
+        b.classList.toggle('ring-white', b.dataset.nav === name);
+      });
+      if (name === 'kurdish') setTimeout(resizeTraceCanvas, 60);
+      if (name === 'games') setTimeout(() => openGameTab(activeGameTab || 'flick'), 60);
+      if (name === 'quran' && !quranLoaded) initQuran();
+    }
+
+    // ---------- 1. KURDISH LITERACY & TRACING ----------
+    const KURDISH_LETTERS = [
+      { ch: 'ئ', word: 'ئاو', emoji: '💧' }, { ch: 'ا', word: 'ئاسمان', emoji: '🌤️' },
+      { ch: 'ب', word: 'باخچە', emoji: '🌳' }, { ch: 'پ', word: 'پشیلە', emoji: '🐱' },
+      { ch: 'ت', word: 'تۆپ', emoji: '⚽' }, { ch: 'ج', word: 'جانتا', emoji: '🎒' },
+      { ch: 'چ', word: 'چاو', emoji: '👀' }, { ch: 'ح', word: 'حوشتر', emoji: '🐫' },
+      { ch: 'خ', word: 'خۆر', emoji: '☀️' }, { ch: 'د', word: 'دار', emoji: '🌲' },
+      { ch: 'ر', word: 'رێگە', emoji: '🛣️' }, { ch: 'ڕ', word: 'ڕۆژ', emoji: '🌅' },
+      { ch: 'ز', word: 'زەوی', emoji: '🌍' }, { ch: 'ژ', word: 'ژوور', emoji: '🏠' },
+      { ch: 'س', word: 'سێو', emoji: '🍎' }, { ch: 'ش', word: 'شێر', emoji: '🦁' },
+      { ch: 'ع', word: 'عەرەبانە', emoji: '🛒' }, { ch: 'غ', word: 'غەریب', emoji: '🌟' },
+      { ch: 'ف', word: 'فیل', emoji: '🐘' }, { ch: 'ڤ', word: 'ڤیدیۆ', emoji: '🎬' },
+      { ch: 'ق', word: 'قەڵەم', emoji: '✏️' }, { ch: 'ک', word: 'کتێب', emoji: '📖' },
+      { ch: 'گ', word: 'گوڵ', emoji: '🌸' }, { ch: 'ل', word: 'لیمو', emoji: '🍋' },
+      { ch: 'ڵ', word: 'ماڵ', emoji: '🏡' }, { ch: 'م', word: 'ماسی', emoji: '🐟' },
+      { ch: 'ن', word: 'نان', emoji: '🍞' }, { ch: 'و', word: 'ورچ', emoji: '🐻' },
+      { ch: 'ۆ', word: 'تۆپ', emoji: '🏀' }, { ch: 'هـ', word: 'هەنار', emoji: '🍒' },
+      { ch: 'ە', word: 'ئەستێرە', emoji: '⭐' }, { ch: 'ی', word: 'یاریکردن', emoji: '🎮' },
+      { ch: 'ێ', word: 'سێو', emoji: '🍏' }
+    ];
+    let currentKurdishLetter = KURDISH_LETTERS[0];
+
+    function initKurdishSection() {
+      const grid = document.getElementById('kurdishLettersGrid');
+      const colors = ['border-rose-300 bg-rose-50 text-rose-700', 'border-sky-300 bg-sky-50 text-sky-700', 'border-amber-300 bg-amber-50 text-amber-700', 'border-emerald-300 bg-emerald-50 text-emerald-700', 'border-purple-300 bg-purple-50 text-purple-700'];
+      grid.innerHTML = '';
+      KURDISH_LETTERS.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.className = `btn-3d rounded-2xl border-2 p-2.5 text-center font-black text-2xl sm:text-3xl ${colors[i % colors.length]}`;
+        btn.textContent = item.ch;
+        btn.onclick = () => {
+          currentKurdishLetter = item;
+          document.getElementById('activeLetterChar').textContent = item.ch;
+          document.getElementById('activeLetterEmoji').textContent = item.emoji;
+          document.getElementById('activeLetterWord').textContent = item.word;
+          const card = document.getElementById('bigLetterDisplay');
+          card.classList.remove('pop-anim'); void card.offsetWidth; card.classList.add('pop-anim');
+          playClickTone();
+          speakWord(item.ch, 'ar');
+        };
+        grid.appendChild(btn);
+      });
+
+      // Kurdish Numbers 0-10
+      const nums = [
+        { k: '٠', n: 0, name: 'سفر', e: '⭕' }, { k: '١', n: 1, name: 'یەک', e: '🍎' },
+        { k: '٢', n: 2, name: 'دوو', e: '🍎🍎' }, { k: '٣', n: 3, name: 'سێ', e: '🍎🍎🍎' },
+        { k: '٤', n: 4, name: 'چوار', e: '⭐⭐⭐⭐' }, { k: '٥', n: 5, name: 'پێنج', e: '🖐️' },
+        { k: '٦', n: 6, name: 'شەش', e: '🍓🍓🍓🍓🍓🍓' }, { k: '٧', n: 7, name: 'حەوت', e: '🌈' },
+        { k: '٨', n: 8, name: 'هەشت', e: '🐙' }, { k: '٩', n: 9, name: 'نۆ', e: '🎈' },
+        { k: '١٠', n: 10, name: 'دە', e: '👐' }
+      ];
+      const ng = document.getElementById('kurdishNumbersGrid');
+      ng.innerHTML = '';
+      nums.forEach(item => {
+        const div = document.createElement('button');
+        div.className = 'card-3d bg-white border-4 border-sky-300 p-3 text-center space-y-1';
+        div.innerHTML = `<div class="text-4xl font-black text-sky-600">${item.k}</div><div class="font-extrabold text-slate-700">${item.name}</div><div class="text-xl">${item.e}</div>`;
+        div.onclick = () => { playClickTone(); speakWord(item.k, 'ar'); div.classList.remove('pop-anim'); void div.offsetWidth; div.classList.add('pop-anim'); };
+        ng.appendChild(div);
+      });
+      loadCountQuiz();
+
+      // Syllables
+      const sylls = [
+        { a: 'ب', b: 'ا', res: 'با', ex: 'ب + ا = با' },
+        { a: 'م', b: 'ا', res: 'ما', ex: 'م + ا = ما' },
+        { a: 'د', b: 'ا', res: 'دا', ex: 'د + ا = دا' },
+        { a: 'س', b: 'ێ', res: 'سێ', ex: 'س + ێ = سێ' },
+        { a: 'ن', b: 'ا', res: 'نا', ex: 'ن + ا = نا' },
+        { a: 'ت', b: 'ا', res: 'تا', ex: 'ت + ا = تا' },
+        { a: 'ب', b: 'ۆ', res: 'بۆ', ex: 'ب + ۆ = بۆ' }
+      ];
+      const sg = document.getElementById('syllablesGrid');
+      sg.innerHTML = '';
+      sylls.forEach(s => {
+        const card = document.createElement('button');
+        card.className = 'btn-3d bg-purple-50 border-4 border-purple-300 rounded-3xl p-4 flex items-center justify-center gap-2 text-2xl font-black text-purple-800';
+        card.innerHTML = `<span class="bg-white px-3 py-1 rounded-xl border-2 border-purple-200">${s.a}</span><span>+</span><span class="bg-white px-3 py-1 rounded-xl border-2 border-purple-200">${s.b}</span><span>=</span><span class="bg-amber-300 px-3 py-1 rounded-xl text-slate-900">${s.res}</span>`;
+        card.onclick = () => { playSuccessSound(); speakWord(s.res, 'ar'); showToast(`ئافەرین! ${s.ex}`); };
+        sg.appendChild(card);
+      });
+
+      initTracingCanvas();
+    }
+
+    function speakCurrentKurdishLetter() {
+      speakWord(currentKurdishLetter.ch, 'ar');
+    }
+
+    function openKurdishTab(tab) {
+      playClickTone();
+      document.querySelectorAll('.kpanel').forEach(p => p.classList.add('hidden'));
+      const pan = document.getElementById('kpanel-' + tab);
+      if (pan) pan.classList.remove('hidden');
+      document.querySelectorAll('.ktab').forEach(b => b.classList.remove('tab-active'));
+      const btn = document.getElementById('ktab-' + tab);
+      if (btn) btn.classList.add('tab-active');
+      if (tab === 'tracing') setTimeout(resizeTraceCanvas, 60);
+      if (tab === 'kquiz' && !kQuizCurrent) nextKurdishLetterQuiz();
+      if (tab === 'kvocab') initKurdishVocab();
+      if (tab === 'ksentence') renderKurdishSentence();
+      if (tab === 'kcolors') initKurdishColorsShapes();
+    }
+
+    function loadCountQuiz() {
+      const target = Math.floor(Math.random() * 5) + 1;
+      const emojis = ['🍎', '⭐', '🎈', '⚽', '🐱'];
+      const em = emojis[Math.floor(Math.random() * emojis.length)];
+      document.getElementById('countQuizEmojis').textContent = em.repeat(target);
+      document.getElementById('countQuizMsg').textContent = '';
+      const opts = document.getElementById('countQuizOptions');
+      opts.innerHTML = '';
+      [1, 2, 3, 4, 5].forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-400 font-black text-xl text-amber-900';
+        b.textContent = ['٠','١','٢','٣','٤','٥'][n];
+        b.onclick = () => {
+          if (n === target) {
+            playSuccessSound();
+            addStars(2, 'ڕاستە! زیرەکی');
+            setTimeout(loadCountQuiz, 900);
+          } else {
+            document.getElementById('countQuizMsg').textContent = 'دووبارە هەوڵ بدەوە، تۆ دەتوانیت! 😊';
+          }
+        };
+        opts.appendChild(b);
+      });
+    }
+
+    // ---------- TRACING CANVAS ----------
+    const TRACE_GUIDES = ['ا','ب','پ','ت','ج','چ','د','ر','س','ش','ک','گ','م','ن','و','هـ','ی','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    let traceChar = 'ب';
+    let traceColor = '#ef4444';
+    let traceStrokes = [];
+    let currentStroke = null;
+    let isDrawing = false;
+
+    function initTracingCanvas() {
+      const holder = document.getElementById('traceGuideButtons');
+      holder.innerHTML = '';
+      TRACE_GUIDES.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d w-9 h-9 rounded-xl bg-sky-50 border-2 border-sky-300 font-black text-sky-800 text-lg';
+        b.textContent = ch;
+        b.onclick = () => { traceChar = ch; traceStrokes = []; drawTraceCanvas(); playClickTone(); };
+        holder.appendChild(b);
+      });
+
+      const canvas = document.getElementById('tracingCanvas');
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+      const start = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        currentStroke = { color: traceColor, pts: [getPos(e)] };
+        traceStrokes.push(currentStroke);
+        drawTraceCanvas();
+      };
+      const move = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        currentStroke.pts.push(getPos(e));
+        drawTraceCanvas();
+      };
+      const end = () => { isDrawing = false; currentStroke = null; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+      window.addEventListener('resize', resizeTraceCanvas);
+    }
+
+    function resizeTraceCanvas() {
+      const canvas = document.getElementById('tracingCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      canvas.width = canvas.parentElement.clientWidth || 340;
+      canvas.height = canvas.parentElement.clientHeight || 300;
+      drawTraceCanvas();
+    }
+
+    function drawTraceCanvas() {
+      const canvas = document.getElementById('tracingCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw large light-gray guide letter/number
+      ctx.save();
+      ctx.font = `900 ${Math.min(canvas.width, canvas.height) * 0.62}px Vazirmatn, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.fillText(traceChar, canvas.width / 2, canvas.height / 2 + 8);
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      ctx.strokeText(traceChar, canvas.width / 2, canvas.height / 2 + 8);
+      ctx.restore();
+
+      // Draw user strokes
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 10;
+      traceStrokes.forEach(s => {
+        if (!s.pts.length) return;
+        ctx.strokeStyle = s.color;
+        ctx.beginPath();
+        ctx.moveTo(s.pts[0].x, s.pts[0].y);
+        for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
+        ctx.stroke();
+      });
+    }
+
+    function setTraceColor(c) { traceColor = c; playClickTone(); }
+    function clearTraceCanvas() { traceStrokes = []; drawTraceCanvas(); playClickTone(); }
+    function undoTraceStroke() { traceStrokes.pop(); drawTraceCanvas(); playClickTone(); }
+    function rewardTracing() {
+      playSuccessSound();
+      addStars(3, `ئافەرین! پیتی «${traceChar}»ـت زۆر جوان نووسی`);
+    }
+
+    // ---------- 2. QURAN SECTION (FIXED AYAH-BY-AYAH FOR ALL RECITERS) ----------
+    let quranLoaded = false;
+    let currentSurahAyahs = [];
+    const FULL_SURAH_SERVERS = {
+      peshawa: 'https://server16.mp3quran.net/peshawa/Rewayat-Hafs-A-n-Assem/',
+      raad: 'https://server6.mp3quran.net/kurdi/',
+      islam: 'https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/',
+      'ar.alafasy': 'https://server8.mp3quran.net/afs/',
+      'ar.husary': 'https://server13.mp3quran.net/husr/',
+      'ar.minshawi': 'https://server10.mp3quran.net/minsh/',
+      'ar.abdulbasitmurattal': 'https://server7.mp3quran.net/basit/'
+    };
+    const AYAH_BY_AYAH_EDITIONS = new Set(['ar.alafasy', 'ar.husary', 'ar.minshawi', 'ar.abdulbasitmurattal']);
+    let ayahAudio = new Audio();
+
+    async function initQuran() {
+      quranLoaded = true;
+      const sel = document.getElementById('surahSelect');
+      try {
+        const res = await fetch('https://api.alquran.cloud/v1/surah');
+        const json = await res.json();
+        sel.innerHTML = '';
+        json.data.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.number;
+          opt.textContent = `${s.number}. ${s.name}`;
+          sel.appendChild(opt);
+        });
+        sel.value = '1'; // Al-Fatiha default
+        onReciterOrSurahChange();
+      } catch (e) {
+        sel.innerHTML = '<option value="1">1. سورة الفاتحة</option><option value="112">112. سورة الإخلاص</option><option value="113">113. سورة الفلق</option><option value="114">114. سورة الناس</option>';
+        onReciterOrSurahChange();
+      }
+    }
+
+    async function onReciterOrSurahChange() {
+      const reciter = document.getElementById('reciterSelect').value;
+      const surahNum = document.getElementById('surahSelect').value || '1';
+      const pad3 = String(surahNum).padStart(3, '0');
+      const isFullOnly = !AYAH_BY_AYAH_EDITIONS.has(reciter);
+
+      document.getElementById('reciterNote').classList.toggle('hidden', !isFullOnly);
+
+      // Set visible full-surah player
+      const player = document.getElementById('quranAudioPlayer');
+      const base = FULL_SURAH_SERVERS[reciter] || FULL_SURAH_SERVERS['ar.alafasy'];
+      player.src = `${base}${pad3}.mp3`;
+      document.getElementById('quranStatus').textContent = isFullOnly ? 'تەواوی سوورەت' : 'ئایەت بە ئایەت ئامادەیە';
+
+      // Load ayahs text
+      const box = document.getElementById('ayahListContainer');
+      box.innerHTML = '<p class="text-center text-emerald-700 font-bold py-6">ئایەتەکان بار دەکرێن...</p>';
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/ar.alafasy`);
+        const json = await res.json();
+        currentSurahAyahs = json.data.ayahs || [];
+        renderAyahs(reciter);
+      } catch (e) {
+        box.innerHTML = '<p class="text-center text-rose-600 font-bold py-6">پەیوەندی ئینتەرنێت نییە بۆ هێنانی دەقی ئایەتەکان.</p>';
+      }
+    }
+
+    function renderAyahs(reciter) {
+      const box = document.getElementById('ayahListContainer');
+      box.innerHTML = '';
+      currentSurahAyahs.forEach(a => {
+        const row = document.createElement('div');
+        row.className = 'bg-emerald-50/70 hover:bg-emerald-100 border-2 border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer transition';
+        row.innerHTML = `<div class="text-right font-bold text-lg sm:text-xl text-slate-800 leading-loose">${a.text} <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-num">${a.numberInSurah}</span></div><button class="btn-3d shrink-0 bg-emerald-500 text-white w-10 h-10 rounded-full text-lg">▶️</button>`;
+        row.onclick = () => playSingleAyah(a.number, reciter);
+        box.appendChild(row);
+      });
+    }
+
+    function playSingleAyah(globalAyahNumber, reciter) {
+      const edition = AYAH_BY_AYAH_EDITIONS.has(reciter) ? reciter : 'ar.alafasy';
+      const url = `https://cdn.islamic.network/quran/audio/128/${edition}/${globalAyahNumber}.mp3`;
+      const fullPlayer = document.getElementById('quranAudioPlayer');
+      fullPlayer.pause();
+      ayahAudio.pause();
+      ayahAudio.src = url;
+      document.getElementById('quranStatus').textContent = 'خوێندنەوەی ئایەت...';
+      ayahAudio.play().catch(() => {
+        showToast('ناتوانێت دەنگەکە لێبدات، تکایە پلەیەری سەرەوە بەکاربهێنە.');
+      });
+    }
+
+    // ---------- 3. ARABIC SECTION ----------
+    function initArabicSection() {
+      const vocab = [
+        { ar: 'تُفَّاحَة', ku: 'سێو', e: '🍎' }, { ar: 'قَمَر', ku: 'مانگ', e: '🌙' },
+        { ar: 'شَمْس', ku: 'خۆر', e: '☀️' }, { ar: 'كِتَاب', ku: 'کتێب', e: '📖' },
+        { ar: 'بَيْت', ku: 'ماڵ', e: '🏠' }, { ar: 'مَاء', ku: 'ئاو', e: '💧' },
+        { ar: 'زَهْرَة', ku: 'گوڵ', e: '🌸' }, { ar: 'قَلَم', ku: 'قەڵەم', e: '✏️' }
+      ];
+      const vg = document.getElementById('apanel-vocab');
+      vocab.forEach(w => {
+        const b = document.createElement('button');
+        b.className = 'card-3d bg-white border-4 border-amber-300 p-4 text-center space-y-1';
+        b.innerHTML = `<div class="text-4xl">${w.e}</div><div class="text-xl font-black text-amber-700">${w.ar}</div><div class="text-xs font-bold text-slate-500">${w.ku}</div>`;
+        b.onclick = () => { playClickTone(); speakWord(w.ar, 'ar'); };
+        vg.appendChild(b);
+      });
+
+      const dialogs = [
+        { ar: 'السَّلَامُ عَلَيْكُمْ', ku: 'سڵاوتان لێبێت' },
+        { ar: 'كَيْفَ حَالُكَ؟', ku: 'چۆنیت؟' },
+        { ar: 'أَنَا بِخَيْر، شُكْراً', ku: 'من باشم، سوپاس' },
+        { ar: 'مَا اسْمُكَ؟', ku: 'ناوت چییە؟' }
+      ];
+      const dg = document.getElementById('apanel-dialog');
+      dialogs.forEach(d => {
+        const b = document.createElement('button');
+        b.className = 'card-3d w-full bg-white border-4 border-amber-300 p-4 flex items-center justify-between text-right';
+        b.innerHTML = `<div><div class="text-xl font-black text-amber-800">${d.ar}</div><div class="text-sm font-bold text-slate-500">${d.ku}</div></div><span class="text-2xl">🔊</span>`;
+        b.onclick = () => speakWord(d.ar, 'ar');
+        dg.appendChild(b);
+      });
+
+      const colors = [
+        { ar: 'أَحْمَر', ku: 'سوور', bg: 'bg-red-500' }, { ar: 'أَزْرَق', ku: 'شین', bg: 'bg-blue-500' },
+        { ar: 'أَخْضَر', ku: 'سەوز', bg: 'bg-green-500' }, { ar: 'أَصْفَر', ku: 'زەرد', bg: 'bg-yellow-400' },
+        { ar: 'يَد', ku: 'دەست', bg: 'bg-amber-200' }, { ar: 'عَيْن', ku: 'چاو', bg: 'bg-sky-200' }
+      ];
+      const cg = document.getElementById('apanel-colors');
+      colors.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'card-3d bg-white border-4 border-amber-200 p-4 text-center space-y-2';
+        b.innerHTML = `<div class="w-12 h-12 mx-auto rounded-full ${c.bg} border-2 border-white shadow"></div><div class="font-black text-lg text-slate-800">${c.ar}</div><div class="text-xs font-bold text-slate-500">${c.ku}</div>`;
+        b.onclick = () => speakWord(c.ar, 'ar');
+        cg.appendChild(b);
+      });
+    }
+
+    function openArabicTab(tab) {
+      playClickTone();
+      document.querySelectorAll('.apanel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('apanel-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.atab').forEach(b => b.classList.remove('tab-active'));
+      document.getElementById('atab-' + tab).classList.add('tab-active');
+    }
+
+    // ---------- 4. SCIENCE & ANIMALS ----------
+    function initScienceSection() {
+      const animals = [
+        { id: 'lion', ku: 'شێر', ar: 'أسد', e: '🦁' }, { id: 'cat', ku: 'پشیلە', ar: 'قطة', e: '🐱' },
+        { id: 'dog', ku: 'سەگ', ar: 'كلب', e: '🐶' }, { id: 'cow', ku: 'مانگا', ar: 'بقرة', e: '🐮' },
+        { id: 'sheep', ku: 'مەڕ', ar: 'خروف', e: '🐑' }, { id: 'duck', ku: 'مراوی', ar: 'بطة', e: '🦆' },
+        { id: 'rooster', ku: 'کەڵەشێر', ar: 'ديك', e: '🐓' }, { id: 'frog', ku: 'بۆق', ar: 'ضفدع', e: '🐸' },
+        { id: 'bird', ku: 'باڵندە', ar: 'عصفور', e: '🐦' }, { id: 'horse', ku: 'ئەسپ', ar: 'حصان', e: '🐴' }
+      ];
+      const ag = document.getElementById('animalsGrid');
+      animals.forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'card-3d bg-white border-4 border-cyan-300 p-4 text-center space-y-1';
+        b.innerHTML = `<div class="text-5xl">${a.e}</div><div class="font-black text-cyan-800 text-lg">${a.ku}</div><div class="text-xs font-bold text-slate-400">🔊 دەنگ و ناو</div>`;
+        b.onclick = () => {
+          playAnimalSound(a.id);
+          setTimeout(() => speakWord(a.ar, 'ar'), 550);
+          b.classList.remove('pop-anim'); void b.offsetWidth; b.classList.add('pop-anim');
+        };
+        ag.appendChild(b);
+      });
+
+      const planets = [
+        { ku: 'عوتارید', en: 'Mercury', e: '☿️' }, { ku: 'زەهرە', en: 'Venus', e: '🌕' },
+        { ku: 'زەوی', en: 'Earth', e: '🌍' }, { ku: 'مەریخ', en: 'Mars', e: '🔴' },
+        { ku: 'موشتەری', en: 'Jupiter', e: '🪐' }, { ku: 'زوحەل', en: 'Saturn', e: '💫' },
+        { ku: 'ئۆرانۆس', en: 'Uranus', e: '🔵' }, { ku: 'نێپتون', en: 'Neptune', e: '🌌' }
+      ];
+      const pg = document.getElementById('planetsGrid');
+      planets.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'card-3d bg-indigo-50 border-4 border-indigo-300 p-4 text-center space-y-1';
+        b.innerHTML = `<div class="text-4xl">${p.e}</div><div class="font-black text-indigo-800">${p.ku}</div><div class="text-xs font-bold text-indigo-500">${p.en}</div>`;
+        b.onclick = () => { playClickTone(); speakWord(p.en, 'en'); };
+        pg.appendChild(b);
+      });
+    }
+
+    // ---------- 5. GAMES (SOCCER + MEMORY) ----------
+    let activeGameTab = 'flick';
+    function openGameTab(tab) {
+      playClickTone();
+      activeGameTab = tab;
+      if (typeof stopAllMiniGames === 'function') stopAllMiniGames();
+      document.querySelectorAll('.gpanel').forEach(p => p.classList.add('hidden'));
+      const pan = document.getElementById('gpanel-' + tab);
+      if (pan) pan.classList.remove('hidden');
+      document.querySelectorAll('.gtab').forEach(b => b.classList.remove('tab-active'));
+      const btn = document.getElementById('gtab-' + tab);
+      if (btn) btn.classList.add('tab-active');
+      if (tab === 'flick') setTimeout(initFlickGame, 60);
+      if (tab === 'xo') initXOGame();
+      if (tab === 'c4') initC4Game();
+      if (tab === 'math') initMathGame();
+      if (tab === 'memory') initMemoryGame();
+    }
+
+    // MEMORY GAME
+    let memFlipped = [], memLock = false;
+    let memMoveCount = 0;
+    function initMemoryGame() {
+      memMoveCount = 0;
+      const mmEl = document.getElementById('memMoves'); if (mmEl) mmEl.textContent = '0';
+      const icons = ['🦁', '🍎', '⚽', '⭐', '🐱', '🌸'];
+      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+      memFlipped = []; memLock = false;
+      deck.forEach(icon => {
+        const card = document.createElement('button');
+        card.className = 'btn-3d aspect-square rounded-2xl bg-purple-500 text-white text-3xl sm:text-4xl font-black flex items-center justify-center';
+        card.dataset.icon = icon;
+        card.textContent = '❓';
+        card.onclick = () => {
+          if (memLock || card.dataset.matched || memFlipped.includes(card)) return;
+          card.textContent = icon;
+          card.classList.replace('bg-purple-500', 'bg-amber-100');
+          memMoveCount++; const _mm = document.getElementById('memMoves'); if (_mm) _mm.textContent = Math.ceil(memMoveCount/2); memFlipped.push(card);
+          playClickTone();
+          if (memFlipped.length === 2) {
+            memLock = true;
+            const [a, b] = memFlipped;
+            if (a.dataset.icon === b.dataset.icon) {
+              a.dataset.matched = b.dataset.matched = '1';
+              memFlipped = []; memLock = false;
+              playSuccessSound();
+              addStars(2, 'هاوتایەکت دۆزییەوە!');
+            } else {
+              setTimeout(() => {
+                a.textContent = b.textContent = '❓';
+                a.classList.replace('bg-amber-100', 'bg-purple-500');
+                b.classList.replace('bg-amber-100', 'bg-purple-500');
+                memFlipped = []; memLock = false;
+              }, 700);
+            }
+          }
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // ---------- PARENT DASHBOARD ----------
+    function openParentModal() {
+      document.getElementById('parentModal').classList.remove('hidden');
+      document.getElementById('parentPinView').classList.remove('hidden');
+      document.getElementById('parentDashView').classList.add('hidden');
+      document.getElementById('parentPinInput').value = '';
+    }
+    function closeParentModal() {
+      document.getElementById('parentModal').classList.add('hidden');
+    }
+    function verifyParentPin() {
+      if (document.getElementById('parentPinInput').value === '1234') {
+        document.getElementById('parentPinView').classList.add('hidden');
+        document.getElementById('parentDashView').classList.remove('hidden');
+        document.getElementById('dashStars').textContent = appState.stars;
+        document.getElementById('dashGoals').textContent = appState.totalGoals;
+      } else {
+        showToast('کۆدی نهێنی هەڵەیە! (کۆدی بنەڕەتی: 1234)');
+      }
+    }
+    function exportProgress() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mndali_zirak_report.json';
+      a.click();
+      showToast('ڕاپۆرتەکە هەناردە کرا ✅');
+    }
+    function resetAllProgress() {
+      appState = { stars: 0, totalGoals: 0, muted: false, lastRewardDate: '' };
+      saveState();
+      document.getElementById('dashStars').textContent = '0';
+      document.getElementById('dashGoals').textContent = '0';
+      showToast('هەموو خاڵەکان سفرکرانەوە.');
+    }
+
+    // ---------- BOOT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      saveState();
+      initKurdishSection();
+      initArabicSection();
+      initScienceSection();
+      initMemoryGame();
+      window.addEventListener('resize', resizeSoccerCanvas);
+    });
+  
+    // =====================================================================
+    //  UPGRADED KURDISH LANGUAGE LEARNING (Quiz, Vocab, Sentences, Colors)
+    // =====================================================================
+    const K_QUIZ_WORDS = [
+      { l: 'ئ', w: 'ئاو', e: '💧' }, { l: 'ب', w: 'باڵندە', e: '🐦' },
+      { l: 'پ', w: 'پشیلە', e: '🐱' }, { l: 'ت', w: 'تۆپ', e: '⚽' },
+      { l: 'ج', w: 'جوان', e: '🌟' }, { l: 'چ', w: 'چیا', e: '⛰️' },
+      { l: 'ح', w: 'حوشتر', e: '🐪' }, { l: 'خ', w: 'خۆر', e: '☀️' },
+      { l: 'د', w: 'دار', e: '🌳' }, { l: 'ر', w: 'رێوی', e: '🦊' },
+      { l: 'ز', w: 'زەڕافە', e: '🦒' }, { l: 'س', w: 'سێو', e: '🍎' },
+      { l: 'ش', w: 'شێر', e: '🦁' }, { l: 'ف', w: 'فیل', e: '🐘' },
+      { l: 'ق', w: 'قەڵەم', e: '✏️' }, { l: 'ک', w: 'کتێب', e: '📚' },
+      { l: 'گ', w: 'گوڵ', e: '🌸' }, { l: 'ل', w: 'لیمۆ', e: '🍋' },
+      { l: 'م', w: 'ماسی', e: '🐟' }, { l: 'ن', w: 'نان', e: '🍞' },
+      { l: 'و', w: 'وێنە', e: '🖼️' }, { l: 'ه', w: 'هەور', e: '☁️' }
+    ];
+    let kQuizCurrent = null, kQuizScore = 0;
+
+    function nextKurdishLetterQuiz() {
+      const item = K_QUIZ_WORDS[Math.floor(Math.random() * K_QUIZ_WORDS.length)];
+      kQuizCurrent = item;
+      document.getElementById('kQuizEmoji').textContent = item.e;
+      document.getElementById('kQuizHint').textContent = '_' + item.w.slice(1);
+      document.getElementById('kQuizMsg').textContent = '';
+      const opts = [item.l];
+      while (opts.length < 4) {
+        const rand = K_QUIZ_WORDS[Math.floor(Math.random() * K_QUIZ_WORDS.length)].l;
+        if (!opts.includes(rand)) opts.push(rand);
+      }
+      opts.sort(() => Math.random() - 0.5);
+      const wrap = document.getElementById('kQuizOptions');
+      wrap.innerHTML = '';
+      opts.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d bg-rose-100 hover:bg-rose-200 border-2 border-rose-400 text-rose-700 font-black text-3xl w-16 h-16 rounded-2xl';
+        b.textContent = ch;
+        b.onclick = () => {
+          if (ch === item.l) {
+            kQuizScore++;
+            document.getElementById('kQuizScore').textContent = kQuizScore;
+            document.getElementById('kQuizHint').textContent = item.w + ' ✅';
+            document.getElementById('kQuizMsg').textContent = 'ئافەرین! وەڵامەکەت ڕاستە! ⭐';
+            addStars(2, 'بڕاڤۆ! پیتی ڕاستت دۆزییەوە');
+            playSuccessTone();
+            setTimeout(nextKurdishLetterQuiz, 1100);
+          } else {
+            document.getElementById('kQuizMsg').textContent = 'دووبارە هەوڵبدەرەوە! 💪';
+            playErrorTone();
+          }
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    const K_VOCAB = {
+      'خێزان': [
+        { e: '👩', w: 'دایک', s: 'دا + یک' }, { e: '👨', w: 'باوک', s: 'با + وک' },
+        { e: '👦', w: 'برا', s: 'بـرا' }, { e: '👧', w: 'خوشک', s: 'خو + شک' },
+        { e: '👵', w: 'داپیرە', s: 'دا + پی + رە' }, { e: '👴', w: 'باپیرە', s: 'با + پی + رە' }
+      ],
+      'ئاژەڵان': [
+        { e: '🦁', w: 'شێر', s: 'شـێـر' }, { e: '🐱', w: 'پشیلە', s: 'پـشی + لە' },
+        { e: '🐶', w: 'سەگ', s: 'سـەگ' }, { e: '🐴', w: 'ئەسپ', s: 'ئـە + سپ' },
+        { e: '🐦', w: 'باڵندە', s: 'با + ڵن + دە' }, { e: '🐟', w: 'ماسی', s: 'ما + سی' }
+      ],
+      'میوە و خواردن': [
+        { e: '🍎', w: 'سێو', s: 'سـێـو' }, { e: '🍌', w: 'مۆز', s: 'مـۆز' },
+        { e: '🍇', w: 'ترێ', s: 'تـرێ' }, { e: '🍞', w: 'نان', s: 'نـان' },
+        { e: '🥛', w: 'شیر', s: 'شـیـر' }, { e: '💧', w: 'ئاو', s: 'ئـاو' }
+      ],
+      'سروشت': [
+        { e: '☀️', w: 'خۆر', s: 'خـۆر' }, { e: '🌙', w: 'مانگ', s: 'ما + نگ' },
+        { e: '⭐', w: 'ئەستێرە', s: 'ئـەس + تێ + رە' }, { e: '🌳', w: 'دار', s: 'دار' },
+        { e: '🌸', w: 'گوڵ', s: 'گـوڵ' }, { e: '⛰️', w: 'چیا', s: 'چی + یا' }
+      ],
+      'بەشەکانی لەش': [
+        { e: '👀', w: 'چاو', s: 'چـاو' }, { e: '👂', w: 'گوێ', s: 'گـوێ' },
+        { e: '👃', w: 'لوت', s: 'لـوت' }, { e: '✋', w: 'دەست', s: 'دە + ست' },
+        { e: '🦶', w: 'پێ', s: 'پـێ' }, { e: '❤️', w: 'دڵ', s: 'دڵ' }
+      ],
+      'ماڵ و قوتابخانە': [
+        { e: '🏠', w: 'ماڵ', s: 'مـاڵ' }, { e: '🏫', w: 'قوتابخانە', s: 'قو + تاب + خا + نە' },
+        { e: '📚', w: 'کتێب', s: 'کـتێب' }, { e: '✏️', w: 'قەڵەم', s: 'قـە + ڵـەم' },
+        { e: '🪑', w: 'کورسی', s: 'کور + سی' }, { e: '🎒', w: 'جانتا', s: 'جان + تا' }
+      ]
+    };
+    let activeKVocabCat = 'خێزان';
+    function initKurdishVocab() {
+      const catWrap = document.getElementById('kVocabCats');
+      catWrap.innerHTML = '';
+      Object.keys(K_VOCAB).forEach(cat => {
+        const b = document.createElement('button');
+        b.className = `btn-3d px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm border-2 ${cat === activeKVocabCat ? 'bg-orange-500 text-white border-orange-600' : 'bg-orange-50 text-orange-700 border-orange-200'}`;
+        b.textContent = cat;
+        b.onclick = () => { activeKVocabCat = cat; playClickTone(); initKurdishVocab(); };
+        catWrap.appendChild(b);
+      });
+      const grid = document.getElementById('kVocabGrid');
+      grid.innerHTML = '';
+      K_VOCAB[activeKVocabCat].forEach(it => {
+        const card = document.createElement('button');
+        card.className = 'card-3d bg-amber-50 border-3 border-orange-200 p-3 text-center space-y-1 cursor-pointer';
+        card.innerHTML = `<div class="text-4xl">${it.e}</div><div class="text-lg font-black text-slate-800">${it.w}</div><div class="text-xs font-bold text-orange-600 bg-white rounded-lg py-0.5 px-2 inline-block">${it.s}</div>`;
+        card.onclick = () => { playClickTone(); showToast(`${it.e} ${it.w} — بڕگەکان: ${it.s}`); };
+        grid.appendChild(card);
+      });
+    }
+
+    const K_SENTENCES = [
+      { e: '👦🍎', words: ['من', 'سێو', 'دەخۆم'] },
+      { e: '🐱🥛', words: ['پشیلە', 'شیر', 'دەخواتەوە'] },
+      { e: '☀️🔥', words: ['خۆر', 'زۆر', 'گەرمە'] },
+      { e: '📚🏫', words: ['من', 'دەچمە', 'قوتابخانە'] },
+      { e: '🌸✨', words: ['ئەم', 'گوڵە', 'جوانە'] },
+      { e: '⚽💙', words: ['تۆپەکە', 'لەناو', 'گۆڵدایە'] }
+    ];
+    let kSentIdx = 0, kSentPicked = [];
+    function renderKurdishSentence() {
+      const s = K_SENTENCES[kSentIdx];
+      document.getElementById('kSentIdx').textContent = kSentIdx + 1;
+      document.getElementById('kSentEmoji').textContent = s.e;
+      document.getElementById('kSentMsg').textContent = '';
+      kSentPicked = [];
+      updateSentenceUI(s.words);
+    }
+    function updateSentenceUI(origWords) {
+      const ans = document.getElementById('kSentAnswer');
+      const bank = document.getElementById('kSentBank');
+      ans.innerHTML = kSentPicked.length ? '' : '<span class="text-xs font-bold text-teal-500">لێرەدا وشەکان ڕێک بکەن...</span>';
+      kSentPicked.forEach((w, i) => {
+        const chip = document.createElement('button');
+        chip.className = 'btn-3d bg-teal-500 text-white font-black px-4 py-2 rounded-2xl text-base';
+        chip.textContent = w;
+        chip.onclick = () => { kSentPicked.splice(i, 1); playClickTone(); updateSentenceUI(origWords); };
+        ans.appendChild(chip);
+      });
+      bank.innerHTML = '';
+      const remaining = [...origWords];
+      kSentPicked.forEach(p => { const idx = remaining.indexOf(p); if (idx > -1) remaining.splice(idx, 1); });
+      remaining.sort(() => Math.random() - 0.5);
+      remaining.forEach(w => {
+        const chip = document.createElement('button');
+        chip.className = 'btn-3d bg-white border-2 border-teal-400 text-teal-700 font-black px-4 py-2 rounded-2xl text-base';
+        chip.textContent = w;
+        chip.onclick = () => { kSentPicked.push(w); playClickTone(); updateSentenceUI(origWords); };
+        bank.appendChild(chip);
+      });
+    }
+    function clearSentenceAnswer() { kSentPicked = []; updateSentenceUI(K_SENTENCES[kSentIdx].words); }
+    function checkKurdishSentence() {
+      const target = K_SENTENCES[kSentIdx].words.join(' ');
+      if (kSentPicked.join(' ') === target) {
+        document.getElementById('kSentMsg').textContent = `ئافەرین! «${target}» ڕاستە! ⭐`;
+        addStars(3, 'ڕستەیەکی جوانت دروست کرد!');
+        playSuccessTone();
+      } else {
+        document.getElementById('kSentMsg').textContent = 'ڕێکخستنەکە دووبارە تاقی بکەرەوە! 💪';
+        playErrorTone();
+      }
+    }
+    function nextKurdishSentence() {
+      kSentIdx = (kSentIdx + 1) % K_SENTENCES.length;
+      renderKurdishSentence();
+    }
+
+    const K_COLORS = [
+      { n: 'سوور', hex: '#ef4444' }, { n: 'شین', hex: '#3b82f6' }, { n: 'سەوز', hex: '#22c55e' },
+      { n: 'زەرد', hex: '#eab308' }, { n: 'پرتەقاڵی', hex: '#f97316' }, { n: 'پەمەیی', hex: '#ec4899' },
+      { n: 'مۆر', hex: '#8b5cf6' }, { n: 'قاوەیی', hex: '#92400e' }, { n: 'ڕەش', hex: '#1e293b' }, { n: 'سپی', hex: '#ffffff' }
+    ];
+    const K_SHAPES = [
+      { n: 'بازنە', svg: '<circle cx="30" cy="30" r="22" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>' },
+      { n: 'چوارگۆشە', svg: '<rect x="10" y="10" width="40" height="40" rx="6" fill="#fbbf24" stroke="#d97706" stroke-width="4"/>' },
+      { n: 'سێگۆشە', svg: '<polygon points="30,8 52,50 8,50" fill="#f43f5e" stroke="#be123c" stroke-width="4"/>' },
+      { n: 'لاکێشە', svg: '<rect x="5" y="16" width="50" height="28" rx="4" fill="#22c55e" stroke="#15803d" stroke-width="4"/>' }
+    ];
+    function initKurdishColorsShapes() {
+      const cg = document.getElementById('kColorsGrid');
+      cg.innerHTML = '';
+      K_COLORS.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'card-3d bg-white border-2 border-slate-200 p-2.5 text-center space-y-1.5';
+        b.innerHTML = `<div class="w-10 h-10 rounded-full mx-auto border-2 border-slate-300 shadow" style="background:${c.hex}"></div><div class="font-black text-sm text-slate-800">${c.n}</div>`;
+        b.onclick = () => { playClickTone(); showToast(`ڕەنگی ${c.n}`); };
+        cg.appendChild(b);
+      });
+      const sg = document.getElementById('kShapesGrid');
+      sg.innerHTML = '';
+      K_SHAPES.forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'card-3d bg-white border-2 border-slate-200 p-3 text-center space-y-1';
+        b.innerHTML = `<svg width="60" height="60" viewBox="0 0 60 60" class="mx-auto">${s.svg}</svg><div class="font-black text-sm text-slate-800">${s.n}</div>`;
+        b.onclick = () => { playClickTone(); showToast(`شێوەی ${s.n}`); };
+        sg.appendChild(b);
+      });
+      nextKCSQuiz();
+    }
+    function nextKCSQuiz() {
+      const target = K_COLORS[Math.floor(Math.random() * 6)];
+      document.getElementById('kCSPrompt').textContent = `ڕەنگی «${target.n}» کامەیە؟`;
+      document.getElementById('kCSMsg').textContent = '';
+      const opts = [target];
+      while (opts.length < 4) {
+        const r = K_COLORS[Math.floor(Math.random() * 8)];
+        if (!opts.includes(r)) opts.push(r);
+      }
+      opts.sort(() => Math.random() - 0.5);
+      const wrap = document.getElementById('kCSOptions');
+      wrap.innerHTML = '';
+      opts.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'w-14 h-14 rounded-2xl border-4 border-white shadow-lg cursor-pointer transition hover:scale-110';
+        btn.style.background = o.hex;
+        btn.onclick = () => {
+          if (o.n === target.n) {
+            document.getElementById('kCSMsg').textContent = `ئافەرین! ئەوە ڕەنگی ${target.n} ـە! ⭐`;
+            addStars(1, `ڕەنگی ${target.n}`);
+            playSuccessTone();
+            setTimeout(nextKCSQuiz, 900);
+          } else {
+            document.getElementById('kCSMsg').textContent = 'دووبارە هەوڵبدەرەوە! 😊';
+            playErrorTone();
+          }
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    // =====================================================================
+    //  GLOBAL GAME LOOP MANAGER
+    // =====================================================================
+    const gameRafs = {};
+    const gameTimers = {};
+    function stopAllMiniGames() {
+      Object.keys(gameRafs).forEach(k => { if (gameRafs[k]) { cancelAnimationFrame(gameRafs[k]); gameRafs[k] = null; } });
+      Object.keys(gameTimers).forEach(k => { if (gameTimers[k]) { clearInterval(gameTimers[k]); gameTimers[k] = null; } });
+    }
+
+    // =====================================================================
+    //  GAME 1: SOCCER STARS (FLICK FOOTBALL — 1-FINGER TOUCH DRAG)
+    // =====================================================================
+    let flickState = null, flickMode = 'ai', flickDrag = null;
+
+    function setFlickMode(mode) {
+      flickMode = mode; playClickTone();
+      ['ai', '2p'].forEach(m => {
+        const b = document.getElementById('flickMode-' + m);
+        if (b) b.className = m === mode
+          ? 'px-2.5 py-1 rounded-xl bg-emerald-500 text-white border border-emerald-600'
+          : 'px-2.5 py-1 rounded-xl bg-white text-emerald-700 border border-emerald-300';
+      });
+      resetFlickGame();
+    }
+
+    function createFlickBodies(w, h) {
+      const cy = h / 2;
+      return [
+        // Blue team (left)
+        { id: 'b0', team: 'blue', x: w * 0.14, y: cy, vx: 0, vy: 0, r: 20, mass: 1.5, num: 1 },
+        { id: 'b1', team: 'blue', x: w * 0.28, y: cy - 68, vx: 0, vy: 0, r: 20, mass: 1.5, num: 4 },
+        { id: 'b2', team: 'blue', x: w * 0.28, y: cy + 68, vx: 0, vy: 0, r: 20, mass: 1.5, num: 7 },
+        { id: 'b3', team: 'blue', x: w * 0.37, y: cy, vx: 0, vy: 0, r: 20, mass: 1.5, num: 10 },
+        // Red team (right)
+        { id: 'r0', team: 'red', x: w * 0.86, y: cy, vx: 0, vy: 0, r: 20, mass: 1.5, num: 1 },
+        { id: 'r1', team: 'red', x: w * 0.72, y: cy - 68, vx: 0, vy: 0, r: 20, mass: 1.5, num: 5 },
+        { id: 'r2', team: 'red', x: w * 0.72, y: cy + 68, vx: 0, vy: 0, r: 20, mass: 1.5, num: 8 },
+        { id: 'r3', team: 'red', x: w * 0.63, y: cy, vx: 0, vy: 0, r: 20, mass: 1.5, num: 9 },
+        // Ball
+        { id: 'ball', team: 'ball', x: w / 2, y: cy, vx: 0, vy: 0, r: 12, mass: 0.7 }
+      ];
+    }
+
+    function updateFlickTurnUI() {
+      const el = document.getElementById('flickTurnBadge');
+      if (!el || !flickState) return;
+      if (flickState.turn === 'blue') {
+        el.textContent = 'نۆرەی: 💙 تیپی شین';
+        el.className = 'bg-sky-500 text-white px-3 py-1 rounded-xl';
+      } else {
+        el.textContent = flickMode === 'ai' ? 'نۆرەی: ❤️ کۆمپیوتەر' : 'نۆرەی: ❤️ تیپی سوور';
+        el.className = 'bg-rose-500 text-white px-3 py-1 rounded-xl';
+      }
+    }
+
+    function resetFlickGame() { initFlickGame(); }
+
+    function initFlickGame() {
+      stopAllMiniGames();
+      const c = document.getElementById('flickCanvas');
+      if (!c || !c.parentElement) return;
+      c.width = c.parentElement.clientWidth || 680;
+      c.height = c.parentElement.clientHeight || 330;
+      flickDrag = null;
+      flickState = {
+        w: c.width, h: c.height,
+        blueScore: 0, redScore: 0,
+        turn: 'blue', moving: false, gameOver: false,
+        goalPause: false,
+        bodies: createFlickBodies(c.width, c.height)
+      };
+      document.getElementById('flickBlueScore').textContent = '0';
+      document.getElementById('flickRedScore').textContent = '0';
+      document.getElementById('flickBanner').classList.add('hidden');
+      updateFlickTurnUI();
+
+      const getPos = e => {
+        const rect = c.getBoundingClientRect();
+        return { x: (e.clientX - rect.left) * (c.width / rect.width), y: (e.clientY - rect.top) * (c.height / rect.height) };
+      };
+      c.onpointerdown = e => {
+        const s = flickState;
+        if (!s || s.moving || s.goalPause || s.gameOver) return;
+        if (flickMode === 'ai' && s.turn === 'red') return;
+        const p = getPos(e);
+        const picked = s.bodies.find(b => b.team === s.turn && Math.hypot(b.x - p.x, b.y - p.y) <= b.r + 14);
+        if (picked) {
+          flickDrag = { body: picked, curX: p.x, curY: p.y };
+          try { c.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      };
+      c.onpointermove = e => {
+        if (!flickDrag) return;
+        const p = getPos(e);
+        flickDrag.curX = p.x; flickDrag.curY = p.y;
+      };
+      const releaseDrag = () => {
+        if (!flickDrag || !flickState) return;
+        const b = flickDrag.body;
+        let dx = b.x - flickDrag.curX, dy = b.y - flickDrag.curY;
+        const len = Math.hypot(dx, dy);
+        flickDrag = null;
+        if (len > 10) {
+          const power = Math.min(16, len * 0.145);
+          b.vx = (dx / len) * power;
+          b.vy = (dy / len) * power;
+          flickState.moving = true;
+          playClickTone();
+        }
+      };
+      c.onpointerup = releaseDrag;
+      c.onpointercancel = releaseDrag;
+
+      loopFlick();
+    }
+
+    function flickAIMove() {
+      const s = flickState;
+      if (!s || s.moving || s.goalPause || s.gameOver || s.turn !== 'red' || flickMode !== 'ai') return;
+      const ball = s.bodies.find(b => b.id === 'ball');
+      const reds = s.bodies.filter(b => b.team === 'red');
+      // Pick red disc closest to ball (preferring one to the right of ball)
+      reds.sort((a, b) => {
+        const scoreA = Math.hypot(a.x - ball.x, a.y - ball.y) + (a.x < ball.x ? 90 : 0);
+        const scoreB = Math.hypot(b.x - ball.x, b.y - ball.y) + (b.x < ball.x ? 90 : 0);
+        return scoreA - scoreB;
+      });
+      const shooter = reds[0];
+      // Aim toward left goal through the ball
+      const goalX = 10, goalY = s.h / 2 + (Math.random() - 0.5) * 40;
+      const bgx = goalX - ball.x, bgy = goalY - ball.y, bgl = Math.hypot(bgx, bgy) || 1;
+      const targetX = ball.x - (bgx / bgl) * (ball.r + shooter.r * 0.8);
+      const targetY = ball.y - (bgy / bgl) * (ball.r + shooter.r * 0.8);
+      let dx = targetX - shooter.x, dy = targetY - shooter.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const power = 9.5 + Math.random() * 3.5;
+      shooter.vx = (dx / len) * power;
+      shooter.vy = (dy / len) * power;
+      s.moving = true;
+      playClickTone();
+    }
+
+    function onFlickGoal(scoringTeam) {
+      const s = flickState;
+      if (!s || s.goalPause) return;
+      s.goalPause = true; s.moving = false;
+      if (scoringTeam === 'blue') {
+        s.blueScore++;
+        document.getElementById('flickBlueScore').textContent = s.blueScore;
+        addStars(3, 'گۆۆۆۆۆڵی نایاب! ⚽');
+        playSuccessTone();
+      } else {
+        s.redScore++;
+        document.getElementById('flickRedScore').textContent = s.redScore;
+        playErrorTone();
+      }
+      const ban = document.getElementById('flickBanner');
+      const txt = document.getElementById('flickBannerText');
+      ban.classList.remove('hidden');
+      if (s.blueScore >= 3 || s.redScore >= 3) {
+        s.gameOver = true;
+        txt.textContent = s.blueScore >= 3 ? 'تیپی شین بردییەوە! 🏆' : 'تیپی سوور بردییەوە!';
+        return;
+      }
+      txt.textContent = scoringTeam === 'blue' ? 'گۆۆۆۆۆڵی شین! 🎉⚽' : 'گۆڵی تیپی سوور! ⚽';
+      setTimeout(() => {
+        if (!flickState || flickState.gameOver) return;
+        ban.classList.add('hidden');
+        flickState.bodies = createFlickBodies(flickState.w, flickState.h);
+        flickState.turn = scoringTeam === 'blue' ? 'red' : 'blue';
+        flickState.goalPause = false;
+        updateFlickTurnUI();
+        if (flickState.turn === 'red' && flickMode === 'ai') setTimeout(flickAIMove, 700);
+      }, 1400);
+    }
+
+    function loopFlick() {
+      const c = document.getElementById('flickCanvas');
+      if (!c || !flickState) return;
+      const s = flickState, w = s.w, h = s.h, ctx = c.getContext('2d');
+      const gTop = h * 0.27, gBot = h * 0.73;
+
+      // Physics step
+      if (s.moving && !s.goalPause) {
+        let anyMoving = false;
+        s.bodies.forEach(b => {
+          b.x += b.vx; b.y += b.vy;
+          b.vx *= 0.968; b.vy *= 0.968;
+          if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
+          else anyMoving = true;
+
+          // Goal check for ball
+          if (b.id === 'ball' && b.y > gTop && b.y < gBot) {
+            if (b.x > w - 12) { onFlickGoal('blue'); return; }
+            if (b.x < 12) { onFlickGoal('red'); return; }
+          }
+          // Walls
+          const pad = 16;
+          if (b.x - b.r < pad && !(b.id === 'ball' && b.y > gTop && b.y < gBot)) { b.x = pad + b.r; b.vx = Math.abs(b.vx) * 0.82; }
+          if (b.x + b.r > w - pad && !(b.id === 'ball' && b.y > gTop && b.y < gBot)) { b.x = w - pad - b.r; b.vx = -Math.abs(b.vx) * 0.82; }
+          if (b.y - b.r < pad) { b.y = pad + b.r; b.vy = Math.abs(b.vy) * 0.82; }
+          if (b.y + b.r > h - pad) { b.y = h - pad - b.r; b.vy = -Math.abs(b.vy) * 0.82; }
+        });
+
+        // Disc-to-disc elastic collisions
+        for (let i = 0; i < s.bodies.length; i++) {
+          for (let j = i + 1; j < s.bodies.length; j++) {
+            const a = s.bodies[i], b = s.bodies[j];
+            const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
+            const minDist = a.r + b.r;
+            if (dist < minDist && dist > 0.001) {
+              const nx = dx / dist, ny = dy / dist;
+              const overlap = minDist - dist;
+              const invA = 1 / a.mass, invB = 1 / b.mass;
+              a.x -= nx * overlap * (invA / (invA + invB));
+              a.y -= ny * overlap * (invA / (invA + invB));
+              b.x += nx * overlap * (invB / (invA + invB));
+              b.y += ny * overlap * (invB / (invA + invB));
+              const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+              const velAlong = rvx * nx + rvy * ny;
+              if (velAlong < 0) {
+                const jImp = -(1 + 0.88) * velAlong / (invA + invB);
+                a.vx -= jImp * invA * nx; a.vy -= jImp * invA * ny;
+                b.vx += jImp * invB * nx; b.vy += jImp * invB * ny;
+              }
+            }
+          }
+        }
+
+        if (!anyMoving && !s.goalPause) {
+          s.moving = false;
+          s.turn = s.turn === 'blue' ? 'red' : 'blue';
+          updateFlickTurnUI();
+          if (s.turn === 'red' && flickMode === 'ai') setTimeout(flickAIMove, 550);
+        }
+      }
+
+      // Draw striped grass stadium pitch
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#16a34a' : '#15803d';
+        ctx.fillRect(i * (w / 10), 0, w / 10 + 1, h);
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 3;
+      ctx.strokeRect(16, 16, w - 32, h - 32);
+      ctx.beginPath(); ctx.moveTo(w / 2, 16); ctx.lineTo(w / 2, h - 16); ctx.stroke();
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 46, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(16, h * 0.22, 66, h * 0.56);
+      ctx.strokeRect(w - 82, h * 0.22, 66, h * 0.56);
+
+      // Goals
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fillRect(0, gTop, 16, gBot - gTop);
+      ctx.fillRect(w - 16, gTop, 16, gBot - gTop);
+
+      // Draw aim arrow when dragging
+      if (flickDrag) {
+        const b = flickDrag.body;
+        const dx = b.x - flickDrag.curX, dy = b.y - flickDrag.curY;
+        const len = Math.min(120, Math.hypot(dx, dy));
+        const ang = Math.atan2(dy, dx);
+        const ex = b.x + Math.cos(ang) * len, ey = b.y + Math.sin(ang) * len;
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 7, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 3; ctx.stroke();
+      }
+
+      // Draw discs & soccer ball
+      s.bodies.forEach(b => {
+        ctx.beginPath(); ctx.arc(b.x, b.y + 4, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
+        if (b.id === 'ball') {
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff'; ctx.fill();
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          if (!s.moving && b.team === s.turn && !(flickMode === 'ai' && s.turn === 'red')) {
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();
+          }
+          const grad = ctx.createRadialGradient(b.x - 5, b.y - 5, 3, b.x, b.y, b.r);
+          if (b.team === 'blue') { grad.addColorStop(0, '#60a5fa'); grad.addColorStop(1, '#1d4ed8'); }
+          else { grad.addColorStop(0, '#f87171'); grad.addColorStop(1, '#b91c1c'); }
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = grad; ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Fredoka, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(b.num, b.x, b.y + 1);
+        }
+      });
+
+      gameRafs.flick = requestAnimationFrame(loopFlick);
+    }
+
+    // =====================================================================
+    //  GAME 2: TIC-TAC-TOE (X & O)
+    // =====================================================================
+    let xoBoard = Array(9).fill(''), xoTurn = 'X', xoMode = 'ai', xoOver = false;
+    let xoScores = { X: 0, O: 0, D: 0 };
+    const XO_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function setXOMode(m) {
+      xoMode = m; playClickTone();
+      ['ai', '2p'].forEach(k => {
+        const b = document.getElementById('xoMode-' + k);
+        if (b) b.className = k === m
+          ? 'px-2.5 py-1 rounded-xl bg-rose-500 text-white border border-rose-600'
+          : 'px-2.5 py-1 rounded-xl bg-white text-rose-600 border border-rose-300';
+      });
+      resetXOBoard();
+    }
+    function initXOGame() { renderXOBoard(); }
+    function resetXOBoard() {
+      xoBoard = Array(9).fill(''); xoTurn = 'X'; xoOver = false;
+      document.getElementById('xoStatus').textContent = 'نۆرەی: ❌';
+      renderXOBoard();
+    }
+    function findXOWin(b) {
+      for (const [a, c, d] of XO_WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return [a, c, d];
+      return null;
+    }
+    function renderXOBoard(winLine = []) {
+      const wrap = document.getElementById('xoBoard');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      xoBoard.forEach((v, i) => {
+        const isWin = winLine.includes(i);
+        const btn = document.createElement('button');
+        btn.className = `btn-3d h-24 sm:h-28 rounded-3xl text-5xl font-black flex items-center justify-center border-4 transition ${
+          isWin ? 'bg-amber-200 border-amber-500 scale-105' : 'bg-rose-50 hover:bg-rose-100 border-rose-200'
+        }`;
+        btn.textContent = v === 'X' ? '❌' : (v === 'O' ? '⭕' : '');
+        btn.onclick = () => playXOCell(i);
+        wrap.appendChild(btn);
+      });
+    }
+    function playXOCell(i) {
+      if (xoOver || xoBoard[i]) return;
+      xoBoard[i] = xoTurn;
+      playClickTone();
+      const win = findXOWin(xoBoard);
+      if (win) {
+        xoOver = true; xoScores[xoTurn]++;
+        document.getElementById('xoScore' + xoTurn).textContent = xoScores[xoTurn];
+        document.getElementById('xoStatus').textContent = (xoTurn === 'X' ? '❌ بردییەوە! 🏆' : '⭕ بردییەوە! 🏆');
+        renderXOBoard(win);
+        if (xoTurn === 'X' || xoMode === '2p') addStars(2, 'بردنەوەی یاری X و O!');
+        playSuccessTone();
+        return;
+      }
+      if (!xoBoard.includes('')) {
+        xoOver = true; xoScores.D++;
+        document.getElementById('xoScoreD').textContent = xoScores.D;
+        document.getElementById('xoStatus').textContent = 'یەکسان بوو! 🤝';
+        renderXOBoard();
+        return;
+      }
+      xoTurn = xoTurn === 'X' ? 'O' : 'X';
+      document.getElementById('xoStatus').textContent = `نۆرەی: ${xoTurn === 'X' ? '❌' : '⭕'}`;
+      renderXOBoard();
+      if (xoMode === 'ai' && xoTurn === 'O' && !xoOver) {
+        setTimeout(() => {
+          if (xoOver) return;
+          // Smart friendly AI: win if possible, block X if needed, else center/random
+          const empty = xoBoard.map((v, idx) => v === '' ? idx : -1).filter(x => x !== -1);
+          let move = -1;
+          for (const e of empty) { const t = [...xoBoard]; t[e] = 'O'; if (findXOWin(t)) { move = e; break; } }
+          if (move === -1) for (const e of empty) { const t = [...xoBoard]; t[e] = 'X'; if (findXOWin(t)) { move = e; break; } }
+          if (move === -1 && empty.includes(4)) move = 4;
+          if (move === -1) move = empty[Math.floor(Math.random() * empty.length)];
+          if (move !== -1) playXOCell(move);
+        }, 420);
+      }
+    }
+
+    // =====================================================================
+    //  GAME 3: CONNECT 4 (٤ لەسەر یەک)
+    // =====================================================================
+    const C4_ROWS = 6, C4_COLS = 7;
+    let c4Grid = [], c4Turn = 'R', c4Mode = 'ai', c4Over = false, c4Scores = { R: 0, Y: 0 };
+
+    function setC4Mode(m) {
+      c4Mode = m; playClickTone();
+      ['ai', '2p'].forEach(k => {
+        const b = document.getElementById('c4Mode-' + k);
+        if (b) b.className = k === m
+          ? 'px-2.5 py-1 rounded-xl bg-sky-500 text-white border border-sky-600'
+          : 'px-2.5 py-1 rounded-xl bg-white text-sky-700 border border-sky-300';
+      });
+      resetC4Board();
+    }
+    function initC4Game() { if (!c4Grid.length) resetC4Board(); else renderC4Board(); }
+    function resetC4Board() {
+      c4Grid = Array.from({ length: C4_ROWS }, () => Array(C4_COLS).fill(''));
+      c4Turn = 'R'; c4Over = false;
+      document.getElementById('c4Status').textContent = 'نۆرەی: 🔴 سوور';
+      renderC4Board();
+    }
+    function checkC4Win(g, color) {
+      const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (let r = 0; r < C4_ROWS; r++) {
+        for (let c = 0; c < C4_COLS; c++) {
+          if (g[r][c] !== color) continue;
+          for (const [dr, dc] of dirs) {
+            const cells = [[r, c]];
+            for (let k = 1; k < 4; k++) {
+              const nr = r + dr * k, nc = c + dc * k;
+              if (nr < 0 || nr >= C4_ROWS || nc < 0 || nc >= C4_COLS || g[nr][nc] !== color) break;
+              cells.push([nr, nc]);
+            }
+            if (cells.length === 4) return cells;
+          }
+        }
+      }
+      return null;
+    }
+    function renderC4Board(winCells = []) {
+      const wrap = document.getElementById('c4Board');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      for (let r = 0; r < C4_ROWS; r++) {
+        for (let c = 0; c < C4_COLS; c++) {
+          const val = c4Grid[r][c];
+          const isWin = winCells.some(([wr, wc]) => wr === r && wc === c);
+          const cell = document.createElement('button');
+          cell.className = `aspect-square rounded-full border-2 transition cursor-pointer ${
+            val === 'R' ? 'bg-gradient-to-br from-rose-400 to-rose-600 border-rose-200 shadow-inner' :
+            val === 'Y' ? 'bg-gradient-to-br from-yellow-300 to-amber-500 border-yellow-100 shadow-inner' :
+            'bg-sky-50 border-blue-900/40 hover:bg-sky-100'
+          } ${isWin ? 'ring-4 ring-white scale-105' : ''}`;
+          cell.onclick = () => dropC4(c);
+          wrap.appendChild(cell);
+        }
+      }
+    }
+    function dropC4(col) {
+      if (c4Over) return;
+      let row = -1;
+      for (let r = C4_ROWS - 1; r >= 0; r--) if (!c4Grid[r][col]) { row = r; break; }
+      if (row === -1) return;
+      c4Grid[row][col] = c4Turn;
+      playClickTone();
+      const win = checkC4Win(c4Grid, c4Turn);
+      if (win) {
+        c4Over = true; c4Scores[c4Turn]++;
+        document.getElementById('c4Score' + c4Turn).textContent = c4Scores[c4Turn];
+        document.getElementById('c4Status').textContent = c4Turn === 'R' ? '🔴 سوور بردییەوە! 🏆' : '🟡 زەرد بردییەوە! 🏆';
+        renderC4Board(win);
+        if (c4Turn === 'R' || c4Mode === '2p') addStars(3, 'بردنەوەی یاری ٤ لەسەر یەک!');
+        playSuccessTone();
+        return;
+      }
+      if (c4Grid[0].every(Boolean)) {
+        c4Over = true;
+        document.getElementById('c4Status').textContent = 'یەکسان بوو! 🤝';
+        renderC4Board();
+        return;
+      }
+      c4Turn = c4Turn === 'R' ? 'Y' : 'R';
+      document.getElementById('c4Status').textContent = c4Turn === 'R' ? 'نۆرەی: 🔴 سوور' : 'نۆرەی: 🟡 زەرد';
+      renderC4Board();
+      if (c4Mode === 'ai' && c4Turn === 'Y' && !c4Over) {
+        setTimeout(() => {
+          if (c4Over) return;
+          const valid = [];
+          for (let c = 0; c < C4_COLS; c++) if (!c4Grid[0][c]) valid.push(c);
+          const pick = valid[Math.floor(Math.random() * valid.length)];
+          // prefer winning or blocking move
+          let best = pick;
+          for (const c of valid) {
+            let rr = -1; for (let r = C4_ROWS - 1; r >= 0; r--) if (!c4Grid[r][c]) { rr = r; break; }
+            c4Grid[rr][c] = 'Y'; if (checkC4Win(c4Grid, 'Y')) { c4Grid[rr][c] = ''; best = c; break; } c4Grid[rr][c] = '';
+            c4Grid[rr][c] = 'R'; if (checkC4Win(c4Grid, 'R')) { c4Grid[rr][c] = ''; best = c; break; } c4Grid[rr][c] = '';
+          }
+          dropC4(best);
+        }, 450);
+      }
+    }
+
+    // =====================================================================
+    //  GAME 4: SMART MATH CHALLENGE
+    // =====================================================================
+    let mathLevel = 'easy', mathScore = 0, mathStreak = 0, mathAns = 0;
+    function setMathLevel(lvl) {
+      mathLevel = lvl; playClickTone();
+      ['easy', 'mid', 'hard'].forEach(k => {
+        const b = document.getElementById('mLvl-' + k);
+        if (b) b.className = k === lvl
+          ? 'px-3 py-1.5 rounded-xl bg-amber-500 text-white border border-amber-600'
+          : 'px-3 py-1.5 rounded-xl bg-white text-amber-700 border border-amber-300';
+      });
+      nextMathQuestion();
+    }
+    function initMathGame() { nextMathQuestion(); }
+    function nextMathQuestion() {
+      let a = 1, b = 1, op = '+';
+      if (mathLevel === 'easy') {
+        a = Math.floor(Math.random() * 5) + 1; b = Math.floor(Math.random() * 5) + 1; op = '+';
+        document.getElementById('mathVisual').textContent = '🍎'.repeat(a) + '  ➕  ' + '🍎'.repeat(b);
+      } else if (mathLevel === 'mid') {
+        op = Math.random() < 0.5 ? '+' : '-';
+        a = Math.floor(Math.random() * 12) + 5; b = Math.floor(Math.random() * (op === '-' ? a - 1 : 9)) + 1;
+        document.getElementById('mathVisual').textContent = '';
+      } else {
+        const ops = ['+', '-', '×']; op = ops[Math.floor(Math.random() * 3)];
+        if (op === '×') { a = Math.floor(Math.random() * 6) + 2; b = Math.floor(Math.random() * 5) + 2; }
+        else if (op === '-') { a = Math.floor(Math.random() * 18) + 6; b = Math.floor(Math.random() * (a - 2)) + 1; }
+        else { a = Math.floor(Math.random() * 15) + 5; b = Math.floor(Math.random() * 15) + 4; }
+        document.getElementById('mathVisual').textContent = '';
+      }
+      mathAns = op === '+' ? a + b : (op === '-' ? a - b : a * b);
+      document.getElementById('mathQuestion').textContent = `${a} ${op} ${b} = ?`;
+      document.getElementById('mathMsg').textContent = '';
+
+      const opts = [mathAns];
+      while (opts.length < 4) {
+        const delta = Math.floor(Math.random() * 7) - 3;
+        const cand = Math.max(0, mathAns + (delta === 0 ? 4 : delta));
+        if (!opts.includes(cand)) opts.push(cand);
+      }
+      opts.sort(() => Math.random() - 0.5);
+      const wrap = document.getElementById('mathOptions');
+      wrap.innerHTML = '';
+      opts.forEach(num => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d bg-white hover:bg-amber-100 border-4 border-amber-300 text-slate-800 font-num font-black text-3xl py-3.5 rounded-2xl';
+        btn.textContent = num;
+        btn.onclick = () => {
+          if (num === mathAns) {
+            mathScore++; mathStreak++;
+            document.getElementById('mathScore').textContent = mathScore;
+            document.getElementById('mathStreak').textContent = mathStreak;
+            document.getElementById('mathMsg').textContent = mathStreak >= 3 ? 'زۆر زیرەکیت! زنجیرەی ڕاست! 🔥⭐' : 'ئافەرین! وەڵامەکەت ڕاستە! ⭐';
+            addStars(mathStreak >= 3 ? 2 : 1, 'وەڵامی بیرکاری ڕاست!');
+            playSuccessTone();
+            setTimeout(nextMathQuestion, 750);
+          } else {
+            mathStreak = 0;
+            document.getElementById('mathStreak').textContent = '0';
+            document.getElementById('mathMsg').textContent = 'دووبارە هەوڵبدەرەوە! 😊';
+            playErrorTone();
+          }
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+  </script>
+</body>
+</html>
